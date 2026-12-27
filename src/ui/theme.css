@@ -1,0 +1,32 @@
+/* Design tokens shared by every UI component. */
+@font-face {
+  font-family: "Titan One";
+  src: url("./fonts/titan-one.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --ui-ink: #1b1330;
+  --ui-paper: #ffffff;
+  --ui-pink: #ff4fa3;
+  --ui-turquoise: #1fd6c8;
+  --ui-yellow: #ffdc1f;
+  --ui-purple: #7b3ff2;
+  --ui-red: #d81e3a;
+
+  --ui-font-display: "Titan One", "Arial Black", sans-serif;
+  --ui-font-body: Verdana, "DejaVu Sans", Geneva, sans-serif;
+
+  --ui-border: 4px solid var(--ui-ink);
+  --ui-shadow: 6px 6px 0 var(--ui-ink);
+  /* Lopsided corners, used by buttons and cards. */
+  --ui-radius: 1.5rem 0.4rem 1.5rem 0.4rem;
+
+  /* Tileable patterns, drawn in ink. */
+  --ui-dots: radial-gradient(var(--ui-ink) 22%, transparent 25%) 0 0 / 14px 14px;
+  --ui-stripes: repeating-linear-gradient(-45deg, var(--ui-ink) 0 6px, transparent 6px 18px);
+  --ui-zigzag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16'%3E%3Cpath d='M-12 3 0 13 12 3l12 10L36 3' fill='none' stroke='%231b1330' stroke-width='4'/%3E%3C/svg%3E")
+    0 0 / 24px 16px;
+  --ui-squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M-16 8q8 12 16 0t16 0 16 0 16 0' fill='none' stroke='%231b1330' stroke-width='4'/%3E%3C/svg%3E")
+    0 0 / 32px 16px;
+}

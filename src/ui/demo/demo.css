@@ -1,0 +1,133 @@
+body {
+  margin: 0;
+  background: #e9e4f7;
+}
+
+.demo {
+  display: grid;
+  gap: 3rem;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  color: var(--ui-ink);
+  font: 400 1rem/1.5 var(--ui-font-body);
+}
+
+.demo p {
+  margin: 0;
+}
+
+.demo-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.demo-section > h2 {
+  margin: 0;
+  padding-bottom: 1rem;
+  background: var(--ui-zigzag);
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  font: 400 1.75rem/1.2 var(--ui-font-display);
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.demo-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  align-items: start;
+  gap: 2rem;
+}
+
+.demo-swatch {
+  display: grid;
+  place-items: end start;
+  width: 7rem;
+  height: 5rem;
+  border: var(--ui-border);
+}
+
+.demo-swatch span {
+  padding: 0 0.4em;
+  background: var(--ui-paper);
+  font-size: 0.8rem;
+}
+
+.demo-popups {
+  position: relative;
+  height: 16rem;
+  overflow: hidden;
+  border: var(--ui-border);
+  background: #f2f6fb;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.demo-slider {
+  display: grid;
+}
+
+.demo-face {
+  width: 7rem;
+}
+
+.demo-screen {
+  position: relative;
+  height: 45rem;
+  overflow: hidden;
+  border: var(--ui-border);
+  background: linear-gradient(
+    100deg,
+    #a9cfe4 10%,
+    #f2f6fb 10.2% 80%,
+    #cbd8ea 80.2% 91%,
+    #a9cfe4 91.2%
+  );
+}
+
+.demo-hud-left,
+.demo-hud-right {
+  position: absolute;
+  top: 1rem;
+  display: grid;
+  gap: 1.75rem;
+}
+
+.demo-hud-left {
+  left: 1rem;
+}
+
+.demo-hud-right {
+  right: 1.25rem;
+  justify-items: end;
+  gap: 0.75rem;
+}
+
+.demo-menu {
+  width: min(27rem, 100vw - 6rem);
+}
+
+.demo-game-over {
+  text-align: center;
+}
+
+.demo-game-over .demo-face {
+  justify-self: center;
+}
+
+.demo .demo-final-score {
+  font: 400 3.5rem/1 var(--ui-font-display);
+}
+
+.demo-new-best {
+  position: absolute;
+  top: 5rem;
+  right: -2.5rem;
+}

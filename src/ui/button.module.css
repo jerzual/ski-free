@@ -1,0 +1,89 @@
+.button {
+  position: relative;
+  padding: 0.5em 1.8em;
+  border: var(--ui-border);
+  border-radius: 1.2em 0.4em 1.2em 0.4em;
+  color: var(--ui-ink);
+  box-shadow: 5px 5px 0 var(--ui-ink);
+  font: 400 1.25rem/1.2 var(--ui-font-display);
+  cursor: pointer;
+  transition:
+    translate 80ms,
+    box-shadow 80ms;
+}
+
+.small {
+  font-size: 1rem;
+}
+
+.large {
+  font-size: 1.9rem;
+}
+
+.pink {
+  background: var(--ui-pink);
+}
+
+.turquoise {
+  background: var(--ui-turquoise);
+}
+
+.yellow {
+  background: var(--ui-yellow);
+}
+
+.paper {
+  background: var(--ui-paper);
+}
+
+.button:hover:not(:disabled) {
+  translate: -2px -2px;
+  box-shadow: 7px 7px 0 var(--ui-ink);
+}
+
+.button:active:not(:disabled) {
+  translate: 5px 5px;
+  box-shadow: 0 0 0 var(--ui-ink);
+}
+
+/* Gamepad players only see the focus, so it has to be obvious. */
+.button:focus-visible {
+  outline: 5px solid var(--ui-purple);
+  outline-offset: 3px;
+}
+
+.button:focus-visible::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.55em;
+  width: 0.7em;
+  height: 0.8em;
+  margin-top: -0.4em;
+  background: var(--ui-ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  animation: point 0.6s ease-in-out infinite alternate;
+}
+
+.button:disabled {
+  background: #d5d2dc;
+  color: #575066;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+@keyframes point {
+  to {
+    translate: 0.25em 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button:focus-visible::before {
+    animation: none;
+  }
+}

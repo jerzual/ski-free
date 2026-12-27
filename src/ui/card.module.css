@@ -1,0 +1,70 @@
+.card {
+  position: relative;
+  box-sizing: border-box;
+  border: var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-paper);
+  box-shadow: 10px 10px 0 var(--ui-ink);
+  color: var(--ui-ink);
+  font: 400 1rem/1.5 var(--ui-font-body);
+}
+
+.pink {
+  --card-color: var(--ui-pink);
+}
+
+.turquoise {
+  --card-color: var(--ui-turquoise);
+}
+
+.yellow {
+  --card-color: var(--ui-yellow);
+}
+
+.purple {
+  --card-color: var(--ui-purple);
+}
+
+.strip {
+  height: 2.75rem;
+  border-bottom: var(--ui-border);
+  border-radius: 1.2rem 0.15rem 0 0;
+  background: var(--card-pattern), var(--card-color);
+}
+
+.dots {
+  --card-pattern: var(--ui-dots);
+}
+
+.stripes {
+  --card-pattern: var(--ui-stripes);
+}
+
+.zigzag {
+  --card-pattern: var(--ui-zigzag);
+}
+
+.squiggle {
+  --card-pattern: var(--ui-squiggle);
+}
+
+.title {
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  box-sizing: border-box;
+  margin: -2.6rem auto 0;
+  padding: 0.15em 0.7em;
+  border: var(--ui-border);
+  background: var(--ui-paper);
+  box-shadow: 4px 4px 0 var(--ui-ink);
+  font: 400 1.75rem/1.2 var(--ui-font-display);
+  text-align: center;
+  rotate: -3deg;
+}
+
+.body {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}

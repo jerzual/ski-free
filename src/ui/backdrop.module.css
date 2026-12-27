@@ -1,0 +1,40 @@
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: rgb(27 19 48 / 45%);
+  pointer-events: auto;
+}
+
+.shapes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.shapes svg {
+  position: absolute;
+  translate: -50% -50%;
+  overflow: visible;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  filter: drop-shadow(5px 5px 0 var(--ui-ink));
+}
+
+.content {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 1.5rem;
+}
+
+/* No room beside the content. */
+@media (width < 48rem) {
+  .shapes {
+    display: none;
+  }
+}

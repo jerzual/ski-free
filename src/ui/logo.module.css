@@ -1,0 +1,19 @@
+.logo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.35em;
+  margin: 0;
+  font: 400 clamp(3.5rem, 11vw, 7rem) / 1 var(--ui-font-display);
+}
+
+.word {
+  display: flex;
+}
+
+.letter {
+  color: var(--letter-color);
+  -webkit-text-stroke: 0.14em var(--ui-ink);
+  paint-order: stroke fill;
+  text-shadow: 0.07em 0.08em 0 var(--ui-ink);
+}

@@ -1,0 +1,59 @@
+.panel {
+  position: relative;
+  width: fit-content;
+  min-width: 8.5rem;
+  box-sizing: border-box;
+  padding: 0.5rem 1.75rem 0.6rem 1rem;
+  border: var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-paper);
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-display);
+  line-height: 1.1;
+}
+
+.label {
+  width: fit-content;
+  margin-left: -0.3rem;
+  padding: 0.1em 0.6em;
+  background: var(--ui-turquoise);
+  font-size: 0.875rem;
+}
+
+.score {
+  font-size: 2.5rem;
+}
+
+.distance {
+  font-size: 1rem;
+}
+
+.multiplier {
+  position: absolute;
+  right: -1.6rem;
+  bottom: -0.9rem;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  box-sizing: border-box;
+  border: var(--ui-border);
+  border-radius: 50%;
+  background: var(--ui-pink);
+  font-size: 1.5rem;
+  rotate: 8deg;
+  animation: bump 0.25s ease-out;
+}
+
+@keyframes bump {
+  from {
+    scale: 1.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .multiplier {
+    animation: none;
+  }
+}

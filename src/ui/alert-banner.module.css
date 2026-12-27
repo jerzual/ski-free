@@ -1,0 +1,30 @@
+.banner {
+  width: fit-content;
+  margin: 0;
+  padding: 0.5rem;
+  border: var(--ui-border);
+  background: var(--ui-stripes), var(--ui-yellow);
+  box-shadow: var(--ui-shadow);
+  font: 400 1.25rem/1.2 var(--ui-font-display);
+  rotate: -2deg;
+  animation: flash 0.4s steps(2, jump-none) infinite alternate;
+}
+
+.banner span {
+  display: block;
+  padding: 0.3em 0.8em;
+  background: var(--ui-red);
+  color: #fff;
+}
+
+@keyframes flash {
+  to {
+    background-color: var(--ui-pink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    animation: none;
+  }
+}

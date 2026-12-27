@@ -1,0 +1,27 @@
+.field {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--ui-ink);
+  font: 400 1rem/1.4 var(--ui-font-body);
+}
+
+.field label {
+  font-family: var(--ui-font-display);
+}
+
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5em 0.8em;
+  border: var(--ui-border);
+  border-radius: 0.4rem 1rem 0.4rem 1rem;
+  background: var(--ui-paper);
+  box-shadow: inset 4px 4px 0 #d5d2dc;
+  color: inherit;
+  font: inherit;
+}
+
+.field input:focus-visible {
+  outline: 5px solid var(--ui-purple);
+  outline-offset: 3px;
+}
