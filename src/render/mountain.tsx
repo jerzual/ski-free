@@ -1,15 +1,14 @@
 import { useFrame } from "@react-three/fiber";
 import { BufferGeometry, Float32BufferAttribute } from "three/webgpu";
-import { config } from "../game/config";
 import { session } from "../game/session";
-import { project, SLOPE } from "./projection";
+import { mountainRadiusAt, project, SLOPE } from "./projection";
 import { createSnowMaterial } from "./snow-material";
 
 /** Part of the cone to build. Both cut ends are off screen, and so is its back. */
 const UPHILL = -30;
 const DOWNHILL = 30;
 const HALF_TURN = (100 * Math.PI) / 180;
-const ROWS = 40;
+const ROWS = 96;
 const COLUMNS = 128;
 
 /** The snow surface, with positions on the slope as texture coordinates. */
@@ -23,7 +22,7 @@ function createMountainGeometry() {
   for (let row = 0; row <= ROWS; row++) {
     const dy = UPHILL + ((DOWNHILL - UPHILL) * row) / ROWS;
     for (let column = 0; column <= COLUMNS; column++) {
-      const dx = HALF_TURN * config.framing.mountainRadius * ((2 * column) / COLUMNS - 1);
+      const dx = HALF_TURN * mountainRadiusAt(dy) * ((2 * column) / COLUMNS - 1);
       const { x, y, z, turn } = project(dx, dy, point);
       positions.push(x, y, z);
       normals.push(

@@ -11,12 +11,13 @@ export const config = {
    */
   framing: {
     /** Radius of the cone at the skier's height. Larger leaves less sky on the sides. */
-    mountainRadius: 34,
+    mountainRadius: 28,
     /** Steepness of the flank, from the horizontal. */
     slopeDegrees: 55,
-    cameraDistance: 38,
+    /** Far away with a narrow field of view, to keep perspective distortion low. */
+    cameraDistance: 65,
     cameraElevationDegrees: 15,
-    cameraFovDegrees: 40,
+    cameraFovDegrees: 24,
   },
   world: {
     chunkSize: 16,

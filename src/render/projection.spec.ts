@@ -20,7 +20,7 @@ function toScreen(dx: number, dy: number) {
 function halfWidth(minY: number, maxY: number) {
   let width = 0;
   for (let dy = -30; dy <= 30; dy += 0.25) {
-    for (let dx = 0; dx <= 53; dx += 0.5) {
+    for (let dx = 0; dx <= 60; dx += 0.5) {
       const { x, y } = toScreen(dx, dy);
       if (y >= minY && y <= maxY) width = Math.max(width, x);
     }
@@ -49,6 +49,12 @@ describe("framing", () => {
   it("shows at least 12 units ahead of the skier", () => {
     expect(toScreen(0, 12).y).toBeGreaterThan(-1);
   });
+});
+
+it("keeps objects in line while they scroll from the bottom to the top of the screen", () => {
+  for (const dx of [5, 10, 15]) {
+    expect(toScreen(dx, 13).x / toScreen(dx, -16).x).toBeLessThan(1.35);
+  }
 });
 
 it("sends the skier where the player points", () => {

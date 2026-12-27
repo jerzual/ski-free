@@ -24,17 +24,22 @@ export interface Projected {
   turn: number;
 }
 
+/** The cone gets wider downhill. */
+export function mountainRadiusAt(dy: number): number {
+  return Math.max(0.01, mountainRadius + Math.cos(SLOPE) * dy);
+}
+
 /**
  * Wraps the flat slope around the mountain, a cone with a vertical axis. This is the only place
  * that knows about its shape. `dx` and `dy` are relative to the skier: to the right, which goes
  * around the mountain, and downhill, along its flank.
  *
- * Distances are exact at the skier's height. Further down the cone is wider, so objects spread
- * apart; further up they get closer together.
+ * Both are true distances on the surface at any height. Keeping angles instead would follow the
+ * cone more strictly, but objects would visibly spread apart and pinch together while scrolling.
  */
 export function project(dx: number, dy: number, target: Projected): Projected {
-  const turn = dx / mountainRadius;
-  const radius = Math.max(0, mountainRadius + Math.cos(SLOPE) * dy);
+  const radius = mountainRadiusAt(dy);
+  const turn = dx / radius;
   target.x = Math.sin(turn) * radius;
   target.y = -Math.sin(SLOPE) * dy;
   target.z = Math.cos(turn) * radius - mountainRadius;
