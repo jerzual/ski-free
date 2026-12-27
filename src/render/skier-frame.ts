@@ -1,3 +1,4 @@
+import { config } from "../game/config";
 import type { Skier } from "../game/skier";
 
 const degrees = (value: number) => (value * Math.PI) / 180;
@@ -9,6 +10,8 @@ const names = [
   "ski-right",
   "jump",
   "jump-side",
+  "flip-upside-down",
+  "flip-headstand",
   "crash-ouch",
   "sit",
 ] as const;
@@ -25,12 +28,15 @@ export function skierFrame({
   state,
   heading,
   crashSeconds,
-}: Pick<Skier, "state" | "heading" | "crashSeconds">): SkierFrame {
+  trickSeconds,
+}: Pick<Skier, "state" | "heading" | "crashSeconds" | "trickSeconds">): SkierFrame {
   const angle = Math.abs(heading);
   if (state === "crashed") {
     return crashSeconds > SIT_SECONDS ? "characters/skier/crash-ouch" : "characters/skier/sit";
   }
   if (state === "airborne") {
+    if (trickSeconds > config.skier.trickSeconds / 2) return "characters/skier/flip-upside-down";
+    if (trickSeconds > 0) return "characters/skier/flip-headstand";
     return angle < degrees(30) ? "characters/skier/jump" : "characters/skier/jump-side";
   }
   if (angle < degrees(15)) return "characters/skier/ski-down";

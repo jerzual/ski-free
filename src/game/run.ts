@@ -1,27 +1,83 @@
 import { collide } from "./collisions";
 import { config } from "./config";
+import { createRng } from "./rng";
+import {
+  addScore,
+  breakCombo,
+  createScoring,
+  findPassed,
+  type ScoreEvent,
+  type Scoring,
+  stepCombo,
+} from "./scoring";
 import { createSkier, type Skier, type SkierInput, stepSkier } from "./skier";
 import { createWorld, type World } from "./world";
+import { createYeti, stepYeti, type Yeti, type YetiEvent } from "./yeti";
+
+export type RunEvent =
+  | { type: "score"; event: ScoreEvent; points: number; multiplier: number }
+  | { type: "crash" | YetiEvent };
 
 export interface Run {
   readonly skier: Skier;
   readonly world: World;
+  readonly scoring: Scoring;
+  readonly yeti: Yeti;
+  /** True once the skier has been eaten, and the yeti has finished its meal. */
+  isOver: boolean;
   /** Advances by one fixed step. The same seed and inputs always give the same run. */
-  step(input: SkierInput): void;
+  step(input: SkierInput): RunEvent[];
 }
 
 export function createRun(seed: string): Run {
+  const dt = config.simulation.stepSeconds;
   const skier = createSkier();
   const world = createWorld(seed);
+  const scoring = createScoring();
+  const yeti = createYeti();
+  // A stream of its own, so the yeti never changes the terrain.
+  const yetiRng = createRng(seed, "yeti");
   world.update(skier.x, skier.y);
 
   return {
     skier,
     world,
+    scoring,
+    yeti,
+    isOver: false,
     step(input) {
-      stepSkier(skier, input, config.simulation.stepSeconds);
+      const events: RunEvent[] = [];
+      if (skier.state === "eaten") {
+        yeti.seconds += dt;
+        this.isOver = yeti.seconds >= config.yeti.eatSeconds;
+        return events;
+      }
+
+      const addEvent = (event: ScoreEvent) => {
+        const points = addScore(scoring, event);
+        events.push({ type: "score", event, points, multiplier: scoring.multiplier });
+      };
+
+      const previousY = skier.y;
+      const previousState = skier.state;
+      stepSkier(skier, input, dt);
+      const hasLanded = previousState === "airborne" && skier.state === "skiing";
+      if (hasLanded && skier.launchedBy === "ramp") addEvent(skier.hasTrick ? "trick" : "jump");
+
       world.update(skier.x, skier.y);
       collide(skier, world.objects);
+
+      if (skier.state !== "crashed") {
+        for (const event of findPassed(scoring, skier, previousY, world.objects)) addEvent(event);
+      } else if (previousState !== "crashed") {
+        breakCombo(scoring);
+        events.push({ type: "crash" });
+      }
+      stepCombo(scoring, dt);
+
+      const yetiEvent = stepYeti(yeti, skier, scoring, yetiRng, dt);
+      if (yetiEvent) events.push({ type: yetiEvent });
+      return events;
     },
   };
 }

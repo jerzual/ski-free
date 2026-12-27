@@ -56,24 +56,35 @@ export const config = {
     minLaunchSpeed: 3,
     /** How well the skier turns in the air, compared to the ground. */
     airControl: 0.15,
+    /** Landing before the end of a trick is a crash. */
+    trickSeconds: 0.6,
   },
   scoring: {
     comboWindowSeconds: 4,
     maxMultiplier: 5,
+    /** A near miss is passing this close to touching an obstacle, at this speed or more. */
+    nearMissDistance: 0.4,
+    nearMissMinSpeed: 6,
     events: {
-      nearMiss: { points: 10, reliefSeconds: 3 },
-      gate: { points: 25, reliefSeconds: 8 },
-      jump: { points: 50, reliefSeconds: 15 },
-      trick: { points: 100, reliefSeconds: 25 },
+      nearMiss: { points: 10, reliefSeconds: 1 },
+      gate: { points: 25, reliefSeconds: 4 },
+      jump: { points: 50, reliefSeconds: 6 },
+      trick: { points: 100, reliefSeconds: 10 },
     },
   },
   yeti: {
     graceSeconds: 20,
     rampSeconds: 60,
     maxRiskPerSecond: 0.1,
+    /** Hunger grows twice as fast after this long, three times after twice as long, and so on. */
+    impatienceSeconds: 120,
     /** Relative to the skier's top speed. */
     speedRatio: 0.95,
     speedGrowthPerChase: 0.03,
     chaseSeconds: 10,
+    /** Just above the top of the screen. */
+    spawnDistance: 18,
+    catchDistance: 0.9,
+    eatSeconds: 3.6,
   },
 } as const;

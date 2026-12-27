@@ -11,12 +11,18 @@ export interface RunStats {
   distance: number;
   /** From 0 (calm) to 1 (the yeti is starving). */
   hunger: number;
+  /** The yeti is after the skier. */
+  isChased: boolean;
 }
 
 export interface GameState extends RunStats {
   phase: Phase;
   seed: string;
   bestScore: number;
+  /** Whether the last run set the best score. */
+  isNewBest: boolean;
+  /** Changes with every run, even on the same seed. */
+  runId: number;
   /** Starts a run, on the current seed unless another one is given. */
   start(seed?: string): void;
   pause(): void;
@@ -26,7 +32,13 @@ export interface GameState extends RunStats {
   quit(): void;
 }
 
-const newRun: RunStats = { score: 0, multiplier: 1, distance: 0, hunger: 0 };
+const newRun: RunStats = {
+  score: 0,
+  multiplier: 1,
+  distance: 0,
+  hunger: 0,
+  isChased: false,
+};
 
 export const useGameStore = create<GameState>()(
   persist(
@@ -35,15 +47,26 @@ export const useGameStore = create<GameState>()(
       phase: "menu",
       seed: initialSeed(window.location.search),
       bestScore: 0,
+      isNewBest: false,
+      runId: 0,
       start: (seed) =>
-        set((s) => ({ ...newRun, phase: "playing", seed: normalizeSeed(seed) ?? s.seed })),
+        set((s) => ({
+          ...newRun,
+          phase: "playing",
+          seed: normalizeSeed(seed) ?? s.seed,
+          runId: s.runId + 1,
+        })),
       pause: () => set((s) => (s.phase === "playing" ? { phase: "paused" } : s)),
       resume: () => set((s) => (s.phase === "paused" ? { phase: "playing" } : s)),
       updateStats: (stats) => set((s) => (s.phase === "playing" ? stats : s)),
       endRun: () =>
         set((s) =>
           s.phase === "playing"
-            ? { phase: "gameover", bestScore: Math.max(s.bestScore, s.score) }
+            ? {
+                phase: "gameover",
+                isNewBest: s.score > s.bestScore,
+                bestScore: Math.max(s.bestScore, s.score),
+              }
             : s,
         ),
       quit: () => set({ ...newRun, phase: "menu" }),

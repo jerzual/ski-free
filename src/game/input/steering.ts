@@ -11,6 +11,9 @@ export interface Steering {
   jump: boolean;
   /** Tells a new press of the gamepad button from one that is held. */
   gamepadJumpHeld: boolean;
+  /** Same as `jump`, for the pause button. */
+  pause: boolean;
+  gamepadPauseHeld: boolean;
 }
 
 /** The skier starts standing still, across the slope. */
@@ -19,6 +22,8 @@ export const createSteering = (): Steering => ({
   device: "mouse",
   jump: false,
   gamepadJumpHeld: false,
+  pause: false,
+  gamepadPauseHeld: false,
 });
 
 /** `x` and `y` go from the skier to the cursor, in pixels. */
@@ -39,15 +44,27 @@ type Pad = Pick<Gamepad, "axes" | "connected"> & {
 
 /** A on Xbox pads, cross on PlayStation pads. */
 const JUMP_BUTTON = 0;
+/** Start on Xbox pads, options on PlayStation pads. */
+const PAUSE_BUTTON = 9;
 
 /** Uses the first pad whose left stick is pushed, so an idle pad never blocks another one. */
 export function steerWithGamepads(steering: Steering, gamepads: readonly (Pad | null)[]): void {
-  const jumpHeld = gamepads.some((pad) => pad?.connected && pad.buttons[JUMP_BUTTON]?.pressed);
+  const isHeld = (button: number) =>
+    gamepads.some((pad) => pad?.connected && pad.buttons[button]?.pressed);
+
+  const jumpHeld = isHeld(JUMP_BUTTON);
   if (jumpHeld && !steering.gamepadJumpHeld) {
     steering.jump = true;
     steering.device = "gamepad";
   }
   steering.gamepadJumpHeld = jumpHeld;
+
+  const pauseHeld = isHeld(PAUSE_BUTTON);
+  if (pauseHeld && !steering.gamepadPauseHeld) {
+    steering.pause = true;
+    steering.device = "gamepad";
+  }
+  steering.gamepadPauseHeld = pauseHeld;
 
   for (const pad of gamepads) {
     if (!pad?.connected) continue;

@@ -113,4 +113,35 @@ describe("createRun", () => {
     expect(crashes).toBeGreaterThan(2);
     expect(skier.y).toBeGreaterThan(200);
   });
+
+  it("ends with the skier eaten when they don't move", () => {
+    const run = createRun("lazy");
+    const types = new Set<string>();
+    for (let i = 0; i < 400 / dt && !run.isOver; i++) {
+      for (const { type } of run.step({ heading: Math.PI / 2, jump: false })) types.add(type);
+    }
+    expect(run.isOver).toBe(true);
+    expect(run.skier.state).toBe("eaten");
+    expect([...types]).toEqual(["yetiComes", "eaten"]);
+  });
+});
+
+describe("tricks", () => {
+  function fly(trickAt: number) {
+    const skier = fullSpeed();
+    ski(skier, [at("ramp", 0.1)], dt);
+    expect(skier.launchedBy).toBe("ramp");
+    for (let i = 0; skier.state === "airborne"; i++) {
+      stepSkier(skier, { heading: 0, jump: i === Math.round(trickAt / dt) }, dt);
+    }
+    return skier;
+  }
+
+  it("lands a trick started early enough", () => {
+    expect(fly(0.2)).toMatchObject({ state: "skiing", hasTrick: true });
+  });
+
+  it("crashes when landing in the middle of a trick", () => {
+    expect(fly(0.9).state).toBe("crashed");
+  });
 });

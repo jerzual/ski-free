@@ -20,8 +20,9 @@ export interface Sprite {
 /** The sprites are not in the repository: this is empty on a fresh clone. */
 const files = import.meta.glob<string>(
   [
-    "/assets/sprites/characters/skier/*.png",
+    "/assets/sprites/characters/{skier,yeti}/*.png",
     "/assets/sprites/objects/{trees,rocks,snow,jumps}/*.png",
+    "/assets/sprites/objects/signs/arrow-*.png",
   ],
   { eager: true, query: "?url", import: "default" },
 );
@@ -37,6 +38,8 @@ const placeholderSizes: Record<string, [number, number]> = {
   "objects/snow/bump-small": [16, 4],
   "objects/snow/bump-large": [24, 8],
   "objects/jumps/rainbow-ramp": [32, 8],
+  "objects/signs/arrow-left": [6, 24],
+  "objects/signs/arrow-right": [6, 24],
 };
 
 /** A plain framed block, with a colour that depends on the name. */

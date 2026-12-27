@@ -54,7 +54,7 @@ const snow = createSnowMaterial();
 /** The mesh stays still while its pattern scrolls, which reads as the mountain turning. */
 export function Mountain() {
   useFrame(() => {
-    snow.scrollTo(session.view.x, session.view.y);
+    snow.scrollTo(session.view.skier.x, session.view.skier.y);
   });
   return <mesh geometry={geometry} material={snow.material} />;
 }

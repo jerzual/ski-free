@@ -26,18 +26,20 @@ export function SkierSprite() {
 
   useFrame(() => {
     if (!mesh.current || !shadow.current) return;
-    const { skier, view } = session;
+    const { skier, yeti } = session.run;
+    const { z } = session.view.skier;
     const frame = skierFrame(skier);
     const sprite = sprites[frame];
     // The crash sprite contains text, which can't be mirrored.
     const mirrored = skier.heading < 0 && frame !== "characters/skier/crash-ouch";
     mesh.current.material = sprite.material;
-    placeSprite(mesh.current, sprite, 0, 0, view.z, mirrored);
+    placeSprite(mesh.current, sprite, 0, 0, z, mirrored);
 
     const blink = Math.floor(skier.invulnerableSeconds * BLINKS_PER_SECOND * 2) % 2;
-    if (blink === 1) mesh.current.visible = false;
+    // The eating sprites of the yeti show the skier too.
+    if (blink === 1 || yeti.state === "eating") mesh.current.visible = false;
 
-    const size = 1 / (1 + view.z * 0.25);
+    const size = 1 / (1 + z * 0.25);
     shadow.current.scale.set(0.8 * size, 0.4 * size, 1);
   });
 

@@ -6,6 +6,7 @@ import { CAMERA_POSITION } from "./projection";
 import { createRenderer } from "./renderer";
 import { Simulation } from "./simulation";
 import { SkierSprite } from "./skier-sprite";
+import { YetiSprite } from "./yeti-sprite";
 import { WorldObjects } from "./world-objects";
 
 const camera = { position: CAMERA_POSITION, fov: config.framing.cameraFovDegrees };
@@ -21,6 +22,7 @@ export function GameCanvas() {
       <Mountain />
       <WorldObjects />
       <SkierSprite />
+      <YetiSprite />
     </Canvas>
   );
 }

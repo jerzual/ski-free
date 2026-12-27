@@ -1,8 +1,8 @@
-export type ObjectKind = "smallTree" | "largeTree" | "rock" | "stump" | "bump" | "ramp";
+export type ObjectKind = "smallTree" | "largeTree" | "rock" | "stump" | "bump" | "ramp" | "gate";
 
 export interface ObjectRules {
-  /** `solid` crashes the skier, `bump` and `ramp` launch them. */
-  effect: "solid" | "bump" | "ramp";
+  /** `solid` crashes the skier, `bump` and `ramp` launch them, `gate` scores when passed. */
+  effect: "solid" | "bump" | "ramp" | "gate";
   /** Half size of the footprint on the slope, in units. */
   halfWidth: number;
   halfDepth: number;
@@ -62,6 +62,14 @@ export const objectRules: Record<ObjectKind, ObjectRules> = {
     halfDepth: 0.25,
     height: 0.3,
     weight: 5,
+    variants: 1,
+  },
+  gate: {
+    effect: "gate",
+    halfWidth: 1.6,
+    halfDepth: 0,
+    height: Infinity,
+    weight: 6,
     variants: 1,
   },
 };

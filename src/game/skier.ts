@@ -2,7 +2,7 @@ import { config } from "./config";
 
 /** Position on the flat slope, in units: `x` to the right of the screen, `y` downhill. */
 export interface Skier {
-  state: "skiing" | "airborne" | "crashed";
+  state: "skiing" | "airborne" | "crashed" | "eaten";
   x: number;
   y: number;
   /** Height above the ground, and its rate of change. */
@@ -15,7 +15,15 @@ export interface Skier {
   crashSeconds: number;
   /** Time left during which obstacles are ignored. */
   invulnerableSeconds: number;
+  /** What caused the current or last flight. */
+  launchedBy: LaunchCause;
+  /** Time left before the current trick is complete. */
+  trickSeconds: number;
+  /** Whether a trick was started during the current or last flight. */
+  hasTrick: boolean;
 }
+
+export type LaunchCause = "jump" | "ramp" | "bump";
 
 export interface SkierInput {
   heading: number;
@@ -32,10 +40,16 @@ export const createSkier = (): Skier => ({
   speed: 0,
   crashSeconds: 0,
   invulnerableSeconds: 0,
+  launchedBy: "jump",
+  trickSeconds: 0,
+  hasTrick: false,
 });
 
-export function launch(skier: Skier, verticalSpeed: number): void {
+export function launch(skier: Skier, cause: LaunchCause, verticalSpeed: number): void {
   skier.state = "airborne";
+  skier.launchedBy = cause;
+  skier.trickSeconds = 0;
+  skier.hasTrick = false;
   skier.verticalSpeed = verticalSpeed;
 }
 
@@ -50,6 +64,7 @@ export function crash(skier: Skier): void {
 export function stepSkier(skier: Skier, input: SkierInput, dt: number): void {
   const { maxSpeed, acceleration, braking, turnRate, airControl, gravity } = config.skier;
 
+  if (skier.state === "eaten") return;
   if (skier.state === "crashed") {
     skier.crashSeconds -= dt;
     if (skier.crashSeconds > 0) return;
@@ -60,7 +75,14 @@ export function stepSkier(skier: Skier, input: SkierInput, dt: number): void {
   }
 
   skier.invulnerableSeconds = Math.max(0, skier.invulnerableSeconds - dt);
-  if (skier.state === "skiing" && input.jump) launch(skier, config.skier.jumpVelocity);
+  if (input.jump) {
+    if (skier.state === "skiing") {
+      launch(skier, "jump", config.skier.jumpVelocity);
+    } else if (skier.launchedBy === "ramp" && !skier.hasTrick) {
+      skier.hasTrick = true;
+      skier.trickSeconds = config.skier.trickSeconds;
+    }
+  }
 
   const isAirborne = skier.state === "airborne";
   const rate = isAirborne ? turnRate * airControl : turnRate;
@@ -69,7 +91,12 @@ export function stepSkier(skier: Skier, input: SkierInput, dt: number): void {
   if (isAirborne) {
     skier.verticalSpeed -= gravity * dt;
     skier.z += skier.verticalSpeed * dt;
+    skier.trickSeconds = Math.max(0, skier.trickSeconds - dt);
     if (skier.z <= 0) {
+      if (skier.trickSeconds > 0) {
+        crash(skier);
+        return;
+      }
       skier.state = "skiing";
       skier.z = 0;
       skier.verticalSpeed = 0;

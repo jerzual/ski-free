@@ -49,8 +49,8 @@ function createCandidate(seed: string, cellX: number, cellY: number): Candidate 
     variant: rng.int(0, objectRules[kind].variants - 1),
     x,
     y,
-    // Ramps win over their neighbours, because they are rare.
-    priority: rng.next() + (kind === "ramp" ? 1 : 0),
+    // Ramps and gates win over their neighbours, because they are rare.
+    priority: rng.next() + (kind === "ramp" || kind === "gate" ? 1 : 0),
   };
 }
 
@@ -71,8 +71,8 @@ export function generateChunk(seed: string, chunkX: number, chunkY: number): Wor
   };
 
   const isFree = (object: Candidate, cellX: number, cellY: number) => {
-    const isTall = objectRules[object.kind].height === Infinity;
-    const uphillCells = isTall ? Math.ceil(landingLength / CELL) : 1;
+    const isTree = object.kind === "smallTree" || object.kind === "largeTree";
+    const uphillCells = isTree ? Math.ceil(landingLength / CELL) : 1;
     for (let y = cellY - uphillCells; y <= cellY + 1; y++) {
       for (let x = cellX - 1; x <= cellX + 1; x++) {
         const other = candidateAt(x, y);
@@ -86,7 +86,7 @@ export function generateChunk(seed: string, chunkX: number, chunkY: number): Wor
           below > 0 &&
           below < landingLength &&
           Math.abs(object.x - other.x) < landingHalfWidth;
-        if (isTall && isInLanding) return false;
+        if (isTree && isInLanding) return false;
       }
     }
     return true;

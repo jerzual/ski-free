@@ -45,7 +45,7 @@ describe("generateChunk", () => {
     for (const ramp of ramps) {
       const trees = objects.filter(
         ({ kind, x, y }) =>
-          objectRules[kind].height === Infinity &&
+          (kind === "smallTree" || kind === "largeTree") &&
           y > ramp.y &&
           y < ramp.y + config.world.landingLength &&
           Math.abs(x - ramp.x) < config.world.landingHalfWidth,
