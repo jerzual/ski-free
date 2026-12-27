@@ -1,0 +1,43 @@
+/** Every gameplay and framing value to tune by playing. See ROADMAP.md. */
+export const config = {
+  simulation: {
+    stepSeconds: 1 / 60,
+    /** Longer frames are cut to this, so a slow frame can't trigger a burst of steps. */
+    maxFrameSeconds: 0.1,
+  },
+  /** These values together make the drum fill 75% of the screen height. */
+  framing: {
+    drumRadius: 60,
+    drumWidth: 56,
+    cameraDistance: 33,
+    cameraElevationDegrees: 36,
+    cameraFovDegrees: 40,
+  },
+  world: {
+    chunkSize: 16,
+    pixelsPerUnit: 16,
+  },
+  skier: {
+    maxSpeed: 10,
+    crashSeconds: 1.5,
+  },
+  scoring: {
+    comboWindowSeconds: 4,
+    maxMultiplier: 5,
+    events: {
+      nearMiss: { points: 10, reliefSeconds: 3 },
+      gate: { points: 25, reliefSeconds: 8 },
+      jump: { points: 50, reliefSeconds: 15 },
+      trick: { points: 100, reliefSeconds: 25 },
+    },
+  },
+  yeti: {
+    graceSeconds: 20,
+    rampSeconds: 60,
+    maxRiskPerSecond: 0.1,
+    /** Relative to the skier's top speed. */
+    speedRatio: 0.95,
+    speedGrowthPerChase: 0.03,
+    chaseSeconds: 10,
+  },
+} as const;
