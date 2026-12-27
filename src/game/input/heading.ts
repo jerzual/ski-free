@@ -1,6 +1,9 @@
 import { config } from "../config";
 
-const FORESHORTENING = Math.sin((config.framing.cameraElevationDegrees * Math.PI) / 180);
+const { cameraElevationDegrees, slopeDegrees } = config.framing;
+
+/** 1 when the camera faces the slope squarely, less when it sees it at an angle. */
+const FORESHORTENING = Math.sin(((cameraElevationDegrees + slopeDegrees) * Math.PI) / 180);
 
 /**
  * Turns a direction on screen (x to the right, y down) into a heading on the slope, in radians:

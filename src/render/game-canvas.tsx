@@ -1,6 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { config } from "../game/config";
-import { Drum } from "./drum";
+import { Mountain } from "./mountain";
 import { palette } from "./palette";
 import { PreviewTrees } from "./preview-trees";
 import { CAMERA_POSITION } from "./projection";
@@ -15,9 +15,10 @@ export function GameCanvas() {
     <Canvas flat gl={createRenderer} camera={camera}>
       <color attach="background" args={[palette.sky]} />
       <hemisphereLight args={["#ffffff", "#c3d0e6", 1.2]} />
-      <directionalLight position={[2, 6, 3]} intensity={2} />
+      {/* From the left, so that the right flank falls into shade and shows the volume. */}
+      <directionalLight position={[-6, 4.5, 6.6]} intensity={2} />
       <Simulation />
-      <Drum />
+      <Mountain />
       <PreviewTrees />
       <SkierSprite />
     </Canvas>

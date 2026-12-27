@@ -5,12 +5,17 @@ export const config = {
     /** Longer frames are cut to this, so a slow frame can't trigger a burst of steps. */
     maxFrameSeconds: 0.1,
   },
-  /** These values together make the drum fill 75% of the screen height. */
+  /**
+   * The mountain is a cone around a vertical axis. These values together make it fill the full
+   * height of the screen, with a wedge of sky on each side.
+   */
   framing: {
-    drumRadius: 60,
-    drumWidth: 56,
-    cameraDistance: 33,
-    cameraElevationDegrees: 36,
+    /** Radius of the cone at the skier's height. Larger leaves less sky on the sides. */
+    mountainRadius: 34,
+    /** Steepness of the flank, from the horizontal. */
+    slopeDegrees: 55,
+    cameraDistance: 38,
+    cameraElevationDegrees: 15,
     cameraFovDegrees: 40,
   },
   world: {

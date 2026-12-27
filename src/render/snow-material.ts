@@ -1,5 +1,4 @@
 import {
-  abs,
   color,
   float,
   floor,
@@ -15,7 +14,6 @@ import {
   vec2,
 } from "three/tsl";
 import { type Node, Vector2 } from "three/webgpu";
-import { config } from "../game/config";
 import { palette } from "./palette";
 import { createToonMaterial } from "./toon-material";
 
@@ -23,8 +21,6 @@ import { createToonMaterial } from "./toon-material";
 const PERIOD = 64;
 const PATCH_SIZE = 8;
 const SPECK_SIZE = 2;
-const RIM_WIDTH = 1.5;
-const RIM_STRIPE = 4;
 
 const cellHash = (cell: Node<"vec2">, cellSize: number, salt: number) => {
   const wrapped = mod(cell, PERIOD / cellSize);
@@ -69,18 +65,13 @@ function specks(slope: Node<"vec2">) {
  */
 export function createSnowMaterial() {
   const scroll = uniform(new Vector2());
-  const position = uv();
-  const slope = position.add(scroll);
+  const slope = uv().add(scroll);
 
   const snow = mix(color(palette.snow), color(palette.snowShade), patches(slope));
   const ground = mix(snow, color(palette.snowSpeck), specks(slope));
 
-  const stripes = step(0.5, fract(slope.y.div(RIM_STRIPE)));
-  const rim = mix(color(palette.rimLight), color(palette.rimDark), stripes);
-  const isRim = cut(abs(position.x), config.framing.drumWidth / 2 - RIM_WIDTH);
-
   const material = createToonMaterial("white");
-  material.colorNode = mix(ground, rim, isRim);
+  material.colorNode = ground;
 
   const wrap = (value: number) => (((value % PERIOD) + PERIOD) % PERIOD) + PERIOD;
   return {

@@ -3,6 +3,8 @@ import { use, useRef } from "react";
 import { type Mesh, MeshBasicNodeMaterial } from "three/webgpu";
 import { session } from "../game/session";
 import { palette } from "./palette";
+import { placeSprite } from "./place-sprite";
+import { SLOPE } from "./projection";
 import { skierFrame, skierFrames } from "./skier-frame";
 import { loadSprites, spriteGeometry } from "./sprites";
 
@@ -24,15 +26,15 @@ export function SkierSprite() {
     const { heading } = session.skier;
     const sprite = sprites[skierFrame(heading)];
     mesh.current.material = sprite.material;
-    mesh.current.scale.set(heading < 0 ? -sprite.width : sprite.width, sprite.height, 1);
+    placeSprite(mesh.current, sprite, 0, 0, heading < 0);
   });
 
   return (
     <>
       <mesh
         material={shadowMaterial}
-        position-y={0.03}
-        rotation-x={-Math.PI / 2}
+        position={[0, Math.cos(SLOPE) * 0.05, Math.sin(SLOPE) * 0.05]}
+        rotation-x={SLOPE - Math.PI / 2}
         scale={[0.8, 0.4, 1]}
       >
         <circleGeometry args={[1, 24]} />

@@ -9,7 +9,6 @@ import {
   TextureLoader,
 } from "three/webgpu";
 import { config } from "../game/config";
-import { CAMERA_ELEVATION } from "./projection";
 
 export interface Sprite {
   material: MeshBasicNodeMaterial;
@@ -24,10 +23,8 @@ const files = import.meta.glob<string>(
   { eager: true, query: "?url", import: "default" },
 );
 
-/** A unit quad standing on its bottom edge, tilted to face the camera without distortion. */
-export const spriteGeometry = new PlaneGeometry(1, 1)
-  .translate(0, 0.5, 0)
-  .rotateX(-CAMERA_ELEVATION);
+/** A unit quad standing on its bottom edge. */
+export const spriteGeometry = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
 
 /** A plain framed block, with a colour that depends on the name. */
 function createPlaceholder(name: string): Texture {

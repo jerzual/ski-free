@@ -1,8 +1,9 @@
-import { PerspectiveCamera, Vector3 } from "three";
-import { expect, it } from "vitest";
+import { Object3D, PerspectiveCamera, Vector3 } from "three";
+import { describe, expect, it } from "vitest";
 import { config } from "../game/config";
 import { headingFromScreen } from "../game/input/heading";
-import { CAMERA_POSITION, edgeScale, project } from "./projection";
+import { placeSprite } from "./place-sprite";
+import { CAMERA_POSITION, project } from "./projection";
 
 const camera = new PerspectiveCamera(config.framing.cameraFovDegrees, 16 / 9, 0.1, 200);
 camera.position.set(...CAMERA_POSITION);
@@ -11,19 +12,43 @@ camera.updateMatrixWorld();
 
 /** Screen position, from -1 to 1 on both axes, y up. */
 function toScreen(dx: number, dy: number) {
-  const { x, y, z } = project(dx, dy, { x: 0, y: 0, z: 0, tilt: 0 });
+  const { x, y, z } = project(dx, dy, { x: 0, y: 0, z: 0, turn: 0 });
   return new Vector3(x, y, z).project(camera);
 }
 
-it("keeps the skier in the centre of the screen", () => {
-  const { x, y } = toScreen(0, 0);
-  expect(x).toBeCloseTo(0);
-  expect(y).toBeCloseTo(0);
-});
+/** Half-width of the mountain on screen, for a band of screen heights. */
+function halfWidth(minY: number, maxY: number) {
+  let width = 0;
+  for (let dy = -30; dy <= 30; dy += 0.25) {
+    for (let dx = 0; dx <= 53; dx += 0.5) {
+      const { x, y } = toScreen(dx, dy);
+      if (y >= minY && y <= maxY) width = Math.max(width, x);
+    }
+  }
+  return width;
+}
 
-it("fills the bottom three quarters of the screen with the drum", () => {
-  const heights = Array.from({ length: 600 }, (_, i) => toScreen(0, -i / 10).y);
-  expect((Math.max(...heights) + 1) / 2).toBeCloseTo(0.75, 2);
+describe("framing", () => {
+  it("keeps the skier in the centre of the screen", () => {
+    const { x, y } = toScreen(0, 0);
+    expect(x).toBeCloseTo(0);
+    expect(y).toBeCloseTo(0);
+  });
+
+  it("fills the full height of the screen with the mountain", () => {
+    expect(toScreen(0, -30).y).toBeGreaterThan(1);
+    expect(toScreen(0, 30).y).toBeLessThan(-1);
+  });
+
+  it("shows the sky on the sides only, more at the top than at the bottom", () => {
+    expect(halfWidth(0.9, 1)).toBeGreaterThan(0.5);
+    expect(halfWidth(0.9, 1)).toBeLessThan(0.75);
+    expect(halfWidth(-1, -0.9)).toBeGreaterThan(1);
+  });
+
+  it("shows at least 12 units ahead of the skier", () => {
+    expect(toScreen(0, 12).y).toBeGreaterThan(-1);
+  });
 });
 
 it("sends the skier where the player points", () => {
@@ -35,8 +60,34 @@ it("sends the skier where the player points", () => {
   }
 });
 
-it("shrinks objects to nothing at the cut ends", () => {
-  expect(edgeScale(0)).toBe(1);
-  expect(edgeScale(config.framing.drumWidth / 2)).toBe(0);
-  expect(edgeScale(-1000)).toBe(0);
+describe("placeSprite", () => {
+  const sprite = { width: 2, height: 4 };
+
+  it("draws a sprite where it stands, although it is moved towards the camera", () => {
+    const object = new Object3D();
+    placeSprite(object, sprite, 12, 5);
+    object.updateMatrixWorld();
+    const base = object.localToWorld(new Vector3(0, 0, 0)).project(camera);
+    const expected = toScreen(12, 5);
+    expect(base.x).toBeCloseTo(expected.x);
+    expect(base.y).toBeCloseTo(expected.y);
+  });
+
+  it("keeps sprites upright and undistorted on the sides", () => {
+    const object = new Object3D();
+    placeSprite(object, sprite, 25, -8);
+    object.updateMatrixWorld();
+    const corner = (x: number, y: number) =>
+      object.localToWorld(new Vector3(x, y, 0)).project(camera);
+    const [base, top, right] = [corner(0, 0), corner(0, 1), corner(1, 0)];
+    expect(top.x).toBeCloseTo(base.x);
+    expect(right.y).toBeCloseTo(base.y);
+    expect((top.y - base.y) / ((right.x - base.x) * camera.aspect)).toBeCloseTo(2);
+  });
+
+  it("hides sprites behind the mountain", () => {
+    const object = new Object3D();
+    placeSprite(object, sprite, config.framing.mountainRadius * 2, 0);
+    expect(object.visible).toBe(false);
+  });
 });
