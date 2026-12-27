@@ -4,8 +4,6 @@ import { Button, Logo, ScorePanel, ScorePopup, YetiMeter } from ".";
 
 /** Everything a kit file may import: React and its own neighbours. */
 const ALLOWED_IMPORT = /^(react|\.|\.\/[^/]+|\.\/fonts\/.+)$/;
-/** Game screens still living in this folder, until they are rebuilt with the kit. */
-const GAME_SCREENS = ["./hud.tsx", "./menus.tsx", "./store.ts", "./ui.tsx"];
 
 describe("UI kit", () => {
   it("does not depend on the rest of the code", () => {
@@ -14,15 +12,11 @@ describe("UI kit", () => {
       import: "default",
       eager: true,
     });
-    const kit = Object.entries(sources).filter(([path]) => !GAME_SCREENS.includes(path));
+    const kit = Object.entries(sources);
     expect(kit.length).toBeGreaterThan(10);
     for (const [path, source] of kit) {
       for (const [, specifier] of source.matchAll(/(?:from|import)\s+"([^"]+)"/g)) {
         expect(specifier, path).toMatch(ALLOWED_IMPORT);
-        expect(
-          GAME_SCREENS.map((screen) => screen.replace(/\.tsx?$/, "")),
-          path,
-        ).not.toContain(specifier);
       }
     }
   });

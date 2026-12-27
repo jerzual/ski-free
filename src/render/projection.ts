@@ -2,7 +2,7 @@ import { config } from "../game/config";
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
-const { mountainRadius, cameraDistance } = config.framing;
+const { mountainRadius, cameraDistance, cameraFovDegrees } = config.framing;
 
 export const CAMERA_ELEVATION = radians(config.framing.cameraElevationDegrees);
 
@@ -45,4 +45,19 @@ export function project(dx: number, dy: number, target: Projected): Projected {
   target.z = Math.cos(turn) * radius - mountainRadius;
   target.turn = turn;
   return target;
+}
+
+const point: Projected = { x: 0, y: 0, z: 0, turn: 0 };
+
+/**
+ * Where a point of the slope is on screen, `lift` units above the snow. From the centre of the
+ * screen, y up, in half screen heights: 1 is the top edge.
+ */
+export function projectToScreen(dx: number, dy: number, lift = 0): { x: number; y: number } {
+  const { x, y: groundY, z } = project(dx, dy, point);
+  const y = groundY + lift;
+  const depth = cameraDistance - y * Math.sin(CAMERA_ELEVATION) - z * Math.cos(CAMERA_ELEVATION);
+  const up = y * Math.cos(CAMERA_ELEVATION) - z * Math.sin(CAMERA_ELEVATION);
+  const scale = 1 / (depth * Math.tan(radians(cameraFovDegrees) / 2));
+  return { x: x * scale, y: up * scale };
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { config } from "../game/config";
 import { headingFromScreen } from "../game/input/heading";
 import { placeSprite } from "./place-sprite";
-import { CAMERA_POSITION, project } from "./projection";
+import { CAMERA_POSITION, project, projectToScreen } from "./projection";
 
 const camera = new PerspectiveCamera(config.framing.cameraFovDegrees, 16 / 9, 0.1, 200);
 camera.position.set(...CAMERA_POSITION);
@@ -63,6 +63,20 @@ it("sends the skier where the player points", () => {
     const heading = headingFromScreen(Math.sin(angle), Math.cos(angle));
     const { x, y } = toScreen(Math.sin(heading) * 0.01, Math.cos(heading) * 0.01);
     expect(Math.atan2(x * camera.aspect, -y)).toBeCloseTo(angle, 2);
+  }
+});
+
+it("finds the same place on screen as the camera", () => {
+  for (const [dx, dy, lift] of [
+    [0, 0, 0],
+    [6, 8, 1.5],
+    [-14, -10, 3],
+  ] as const) {
+    const { x, y, z } = project(dx, dy, { x: 0, y: 0, z: 0, turn: 0 });
+    const expected = new Vector3(x, y + lift, z).project(camera);
+    const actual = projectToScreen(dx, dy, lift);
+    expect(actual.x / camera.aspect).toBeCloseTo(expected.x);
+    expect(actual.y).toBeCloseTo(expected.y);
   }
 });
 

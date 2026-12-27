@@ -1,41 +1,27 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
+import { createMenuInput, readMenuInput } from "../game/input/menu";
 import { jumpWithPointer, steerWithGamepads, steerWithPointer } from "../game/input/steering";
 import type { RunEvent } from "../game/run";
-import type { ScoreEvent } from "../game/scoring";
 import { session } from "../game/session";
 import { useGameStore } from "../game/store";
-import { useUiStore } from "../ui/store";
+import { confirmMenu, moveMenuFocus } from "../screens/menu-focus";
+import { useUiStore } from "../screens/store";
 
 const STATS_INTERVAL_SECONDS = 0.1;
 
-const labels: Record<ScoreEvent, string> = {
-  nearMiss: "Close one!",
-  gate: "Gate!",
-  jump: "Air time!",
-  trick: "Sick trick!",
-};
-
 function announce(event: RunEvent) {
-  const { addPopup } = useUiStore.getState();
-  if (event.type === "score") addPopup(`${labels[event.event]} +${event.points}`);
-  if (event.type === "yetiLeaves") addPopup("You lost the yeti!");
-}
-
-/** Lets the gamepad press the focused button of a menu, or its first one. */
-function confirmMenu() {
-  const focused = document.activeElement;
-  const button =
-    focused instanceof HTMLButtonElement
-      ? focused
-      : document.querySelector<HTMLButtonElement>("[data-menu] button");
-  button?.click();
+  const { addPopup, setEscaped } = useUiStore.getState();
+  if (event.type === "score") addPopup(event.points, event.place);
+  if (event.type === "yetiLeaves") setEscaped(true);
+  if (event.type === "yetiComes") setEscaped(false);
 }
 
 /** Reads the devices and advances the run, before anything else is updated in the frame. */
 export function Simulation() {
   const currentRun = useRef(0);
   const statsAge = useRef(0);
+  const menuInput = useRef(createMenuInput());
 
   useEffect(() => {
     const { steering } = session;
@@ -75,12 +61,15 @@ export function Simulation() {
   // A negative priority runs first, and keeps automatic rendering.
   useFrame((_, delta) => {
     const { steering } = session;
-    steerWithGamepads(steering, navigator.getGamepads());
+    const game = useGameStore.getState();
+    const gamepads = navigator.getGamepads();
+    steerWithGamepads(steering, gamepads);
+    const menu = readMenuInput(menuInput.current, gamepads, delta, game.phase !== "playing");
+    if (menu.move || menu.back) steering.device = "gamepad";
     if (useUiStore.getState().inputDevice !== steering.device) {
       useUiStore.getState().setInputDevice(steering.device);
     }
 
-    const game = useGameStore.getState();
     if (steering.pause) {
       steering.pause = false;
       if (game.phase === "playing") game.pause();
@@ -88,15 +77,19 @@ export function Simulation() {
       return;
     }
     if (game.phase !== "playing") {
-      if (steering.jump && steering.device === "gamepad") confirmMenu();
+      const isConfirmed = steering.jump && steering.device === "gamepad";
       steering.jump = false;
+      if (menu.move) moveMenuFocus(menu.move);
+      else if (isConfirmed) confirmMenu();
+      else if (menu.back && game.phase === "paused") game.resume();
+      else if (menu.back && game.phase === "gameover") game.quit();
       return;
     }
 
     if (currentRun.current !== game.runId) {
       currentRun.current = game.runId;
       session.start(game.seed);
-      useUiStore.getState().clearPopups();
+      useUiStore.getState().clearMessages();
     }
     for (const event of session.update(delta)) announce(event);
 

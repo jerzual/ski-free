@@ -46,13 +46,18 @@
   box-shadow: 0 0 0 var(--ui-ink);
 }
 
-/* Gamepad players only see the focus, so it has to be obvious. */
-.button:focus-visible {
+/*
+ * Gamepad players only see the focus, so it has to be obvious. Browsers may not show it when the
+ * focus is moved by code: put `data-show-focus` on a parent to always show it.
+ */
+.button:focus-visible,
+:global([data-show-focus]) .button:focus {
   outline: 5px solid var(--ui-purple);
   outline-offset: 3px;
 }
 
-.button:focus-visible::before {
+.button:focus-visible::before,
+:global([data-show-focus]) .button:focus::before {
   content: "";
   position: absolute;
   top: 50%;
@@ -83,7 +88,8 @@
     transition: none;
   }
 
-  .button:focus-visible::before {
+  .button:focus-visible::before,
+  :global([data-show-focus]) .button:focus::before {
     animation: none;
   }
 }

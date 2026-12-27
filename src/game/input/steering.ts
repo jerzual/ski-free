@@ -38,7 +38,8 @@ export function jumpWithPointer(steering: Steering): void {
   steering.device = "mouse";
 }
 
-type Pad = Pick<Gamepad, "axes" | "connected"> & {
+/** The parts of a gamepad that are read. */
+export type Pad = Pick<Gamepad, "axes" | "connected"> & {
   buttons: readonly Pick<GamepadButton, "pressed">[];
 };
 

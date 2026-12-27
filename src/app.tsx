@@ -1,11 +1,11 @@
 import { GameCanvas } from "./render/game-canvas";
-import { Ui } from "./ui/ui";
+import { Screens } from "./screens/screens";
 
 export default function App() {
   return (
     <>
       <GameCanvas />
-      <Ui />
+      <Screens />
     </>
   );
 }

@@ -6,7 +6,7 @@ import {
   breakCombo,
   createScoring,
   findPassed,
-  type ScoreEvent,
+  type ScorePlace,
   type Scoring,
   stepCombo,
 } from "./scoring";
@@ -15,7 +15,7 @@ import { createWorld, type World } from "./world";
 import { createYeti, stepYeti, type Yeti, type YetiEvent } from "./yeti";
 
 export type RunEvent =
-  | { type: "score"; event: ScoreEvent; points: number; multiplier: number }
+  | { type: "score"; place: ScorePlace; points: number }
   | { type: "crash" | YetiEvent };
 
 export interface Run {
@@ -53,22 +53,24 @@ export function createRun(seed: string): Run {
         return events;
       }
 
-      const addEvent = (event: ScoreEvent) => {
-        const points = addScore(scoring, event);
-        events.push({ type: "score", event, points, multiplier: scoring.multiplier });
+      const addEvent = (place: ScorePlace) => {
+        const points = addScore(scoring, place.event);
+        events.push({ type: "score", place, points });
       };
 
       const previousY = skier.y;
       const previousState = skier.state;
       stepSkier(skier, input, dt);
       const hasLanded = previousState === "airborne" && skier.state === "skiing";
-      if (hasLanded && skier.launchedBy === "ramp") addEvent(skier.hasTrick ? "trick" : "jump");
+      if (hasLanded && skier.launchedBy === "ramp") {
+        addEvent({ event: skier.hasTrick ? "trick" : "jump", x: skier.x, y: skier.y });
+      }
 
       world.update(skier.x, skier.y);
       collide(skier, world.objects);
 
       if (skier.state !== "crashed") {
-        for (const event of findPassed(scoring, skier, previousY, world.objects)) addEvent(event);
+        for (const place of findPassed(scoring, skier, previousY, world.objects)) addEvent(place);
       } else if (previousState !== "crashed") {
         breakCombo(scoring);
         events.push({ type: "crash" });

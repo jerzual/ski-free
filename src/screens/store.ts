@@ -1,0 +1,42 @@
+import { create } from "zustand";
+import type { InputDevice } from "../game/input/steering";
+import type { ScorePlace } from "../game/scoring";
+
+export interface Popup extends ScorePlace {
+  id: number;
+  points: number;
+}
+
+/** Older popups make way for new ones. */
+const MAX_POPUPS = 6;
+
+export interface UiState {
+  /** Last device used: decides which control hints are shown. */
+  inputDevice: InputDevice;
+  setInputDevice(device: InputDevice): void;
+  /** Points shown where they were scored on the slope. */
+  popups: Popup[];
+  addPopup(points: number, place: ScorePlace): void;
+  removePopup(id: number): void;
+  /** Whether to tell the player that the yeti gave up. */
+  hasEscaped: boolean;
+  setEscaped(hasEscaped: boolean): void;
+  /** Forgets the messages of the previous run. */
+  clearMessages(): void;
+}
+
+let nextId = 0;
+
+export const useUiStore = create<UiState>()((set) => ({
+  inputDevice: "mouse",
+  setInputDevice: (inputDevice) => set({ inputDevice }),
+  popups: [],
+  addPopup: (points, { event, x, y }) =>
+    set(({ popups }) => ({
+      popups: [...popups, { id: nextId++, points, event, x, y }].slice(-MAX_POPUPS),
+    })),
+  removePopup: (id) => set(({ popups }) => ({ popups: popups.filter((p) => p.id !== id) })),
+  hasEscaped: false,
+  setEscaped: (hasEscaped) => set({ hasEscaped }),
+  clearMessages: () => set({ popups: [], hasEscaped: false }),
+}));

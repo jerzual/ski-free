@@ -44,13 +44,15 @@ describe("combos", () => {
 
 describe("findPassed", () => {
   it("scores a gate only when going through it", () => {
-    expect(findPassed(createScoring(), skier, 4.9, [object("gate", 1)])).toEqual(["gate"]);
+    expect(findPassed(createScoring(), skier, 4.9, [object("gate", 1)])).toEqual([
+      { event: "gate", x: 1, y: 5 },
+    ]);
     expect(findPassed(createScoring(), skier, 4.9, [object("gate", 2)])).toEqual([]);
   });
 
   it("scores close obstacles at speed only", () => {
     const tree = [object("smallTree", 0.9)];
-    expect(findPassed(createScoring(), skier, 4.9, tree)).toEqual(["nearMiss"]);
+    expect(findPassed(createScoring(), skier, 4.9, tree)).toMatchObject([{ event: "nearMiss" }]);
     expect(findPassed(createScoring(), { ...skier, speed: 3 }, 4.9, tree)).toEqual([]);
     expect(findPassed(createScoring(), skier, 4.9, [object("smallTree", 2)])).toEqual([]);
     expect(findPassed(createScoring(), { ...skier, invulnerableSeconds: 0.5 }, 4.9, tree)).toEqual(

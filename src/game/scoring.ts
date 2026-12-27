@@ -5,6 +5,13 @@ import type { Skier } from "./skier";
 
 export type ScoreEvent = keyof typeof config.scoring.events;
 
+/** What scored, and where on the slope. */
+export interface ScorePlace {
+  event: ScoreEvent;
+  x: number;
+  y: number;
+}
+
 export interface Scoring {
   score: number;
   /** Applied to the last event. Back to 1 when the combo ends. */
@@ -53,9 +60,9 @@ export function findPassed(
   skier: Skier,
   previousY: number,
   objects: readonly WorldObject[],
-): ScoreEvent[] {
+): ScorePlace[] {
   const { nearMissDistance, nearMissMinSpeed } = config.scoring;
-  const events: ScoreEvent[] = [];
+  const events: ScorePlace[] = [];
 
   for (const object of objects) {
     if (object.y <= previousY || object.y > skier.y || scoring.scored.has(object.id)) continue;
@@ -63,7 +70,7 @@ export function findPassed(
     const distance = Math.abs(object.x - skier.x);
 
     if (effect === "gate" && distance < halfWidth) {
-      events.push("gate");
+      events.push({ event: "gate", x: object.x, y: object.y });
     } else if (
       effect === "solid" &&
       distance < halfWidth + SKIER_HALF_WIDTH + nearMissDistance &&
@@ -71,7 +78,7 @@ export function findPassed(
       skier.z < height &&
       skier.invulnerableSeconds === 0
     ) {
-      events.push("nearMiss");
+      events.push({ event: "nearMiss", x: object.x, y: object.y });
     } else {
       continue;
     }

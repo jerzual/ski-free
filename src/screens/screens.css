@@ -1,0 +1,103 @@
+/* Layout only: the look comes from the UI kit. */
+.screens {
+  position: fixed;
+  inset: 0;
+  /* Clicks go through to the game, except on buttons and menus. */
+  pointer-events: none;
+}
+
+.hud {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hud button {
+  pointer-events: auto;
+}
+
+/* Popups and warnings wait for the game to resume. */
+.hud[data-paused] * {
+  animation-play-state: paused;
+}
+
+.hud-left,
+.hud-right {
+  position: absolute;
+  top: 1rem;
+  display: grid;
+}
+
+.hud-left {
+  left: 1rem;
+  gap: 1.75rem;
+}
+
+.hud-right {
+  right: 1.25rem;
+  justify-items: end;
+  gap: 0.75rem;
+}
+
+.popup-place {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.escaped {
+  margin: 0;
+  animation: escaped 2.5s ease-in forwards;
+}
+
+@keyframes escaped {
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.menu {
+  width: min(27rem, 100vw - 3rem);
+}
+
+.menu form {
+  display: grid;
+  gap: 1rem;
+}
+
+.menu p {
+  margin: 0;
+}
+
+.menu-sticker {
+  position: absolute;
+  top: 5rem;
+  right: -2.5rem;
+}
+
+/* Over the corner, clear of the start button. */
+.menu-best {
+  top: -2.25rem;
+}
+
+.game-over {
+  text-align: center;
+}
+
+.game-over-yeti {
+  justify-self: center;
+  width: 7rem;
+}
+
+.menu .final-score {
+  font: 400 3.5rem/1 var(--ui-font-display);
+}
+
+@media (width < 34rem) {
+  .menu-sticker {
+    right: -0.75rem;
+  }
+}

@@ -37,6 +37,10 @@ export const config = {
     /** The cursor has no clear direction this close to the skier. */
     pointerDeadZonePixels: 24,
     stickDeadZone: 0.3,
+    /** How far to push the stick to move in a menu. */
+    menuStickThreshold: 0.5,
+    menuRepeatDelaySeconds: 0.45,
+    menuRepeatSeconds: 0.15,
   },
   skier: {
     maxSpeed: 10,
