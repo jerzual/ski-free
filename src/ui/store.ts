@@ -1,6 +1,5 @@
 import { create } from "zustand";
-
-export type InputDevice = "mouse" | "gamepad";
+import type { InputDevice } from "../game/input/steering";
 
 export interface UiState {
   /** Last device used: decides which control hints are shown. */

@@ -17,8 +17,17 @@ export const config = {
     chunkSize: 16,
     pixelsPerUnit: 16,
   },
+  input: {
+    /** The cursor has no clear direction this close to the skier. */
+    pointerDeadZonePixels: 24,
+    stickDeadZone: 0.3,
+  },
   skier: {
     maxSpeed: 10,
+    acceleration: 7,
+    braking: 16,
+    /** Higher turns faster: about 63% of the turn is done after 1 / turnRate seconds. */
+    turnRate: 9,
     crashSeconds: 1.5,
   },
   scoring: {
