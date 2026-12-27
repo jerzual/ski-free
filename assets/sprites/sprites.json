@@ -1,0 +1,758 @@
+{
+  "characters/skier/ski-right.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 8,
+    "w": 23,
+    "h": 26
+  },
+  "characters/skier/ski-down-right-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 25,
+    "y": 6,
+    "w": 22,
+    "h": 28
+  },
+  "characters/skier/ski-down-right-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 49,
+    "y": 3,
+    "w": 16,
+    "h": 31
+  },
+  "characters/skier/ski-down.png": {
+    "sheet": "skifree-characters.png",
+    "x": 67,
+    "y": 2,
+    "w": 15,
+    "h": 32
+  },
+  "characters/skier/jump.png": {
+    "sheet": "skifree-characters.png",
+    "x": 84,
+    "y": 2,
+    "w": 32,
+    "h": 32
+  },
+  "characters/skier/flip-upside-down.png": {
+    "sheet": "skifree-characters.png",
+    "x": 118,
+    "y": 2,
+    "w": 29,
+    "h": 32
+  },
+  "characters/skier/flip-headstand.png": {
+    "sheet": "skifree-characters.png",
+    "x": 149,
+    "y": 10,
+    "w": 31,
+    "h": 24
+  },
+  "characters/skier/stand-arms-up.png": {
+    "sheet": "skifree-characters.png",
+    "x": 182,
+    "y": 3,
+    "w": 28,
+    "h": 31
+  },
+  "characters/skier/fall-on-back.png": {
+    "sheet": "skifree-characters.png",
+    "x": 212,
+    "y": 0,
+    "w": 28,
+    "h": 34
+  },
+  "characters/skier/crash-ouch.png": {
+    "sheet": "skifree-characters.png",
+    "x": 242,
+    "y": 3,
+    "w": 31,
+    "h": 31
+  },
+  "characters/skier/sit.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 45,
+    "w": 31,
+    "h": 23
+  },
+  "characters/skier/push-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 33,
+    "y": 42,
+    "w": 23,
+    "h": 26
+  },
+  "characters/skier/push-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 58,
+    "y": 42,
+    "w": 23,
+    "h": 26
+  },
+  "characters/skier/crash-upside-down.png": {
+    "sheet": "skifree-characters.png",
+    "x": 83,
+    "y": 43,
+    "w": 32,
+    "h": 25
+  },
+  "characters/skier/jump-side.png": {
+    "sheet": "skifree-characters.png",
+    "x": 117,
+    "y": 37,
+    "w": 25,
+    "h": 31
+  },
+  "characters/yeti/cheer-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 74,
+    "w": 32,
+    "h": 40
+  },
+  "characters/yeti/cheer-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 34,
+    "y": 72,
+    "w": 28,
+    "h": 42
+  },
+  "characters/yeti/run-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 64,
+    "y": 71,
+    "w": 25,
+    "h": 43
+  },
+  "characters/yeti/run-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 91,
+    "y": 76,
+    "w": 30,
+    "h": 38
+  },
+  "characters/yeti/eat-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 123,
+    "y": 73,
+    "w": 32,
+    "h": 41
+  },
+  "characters/yeti/eat-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 157,
+    "y": 73,
+    "w": 29,
+    "h": 41
+  },
+  "characters/yeti/eat-3.png": {
+    "sheet": "skifree-characters.png",
+    "x": 188,
+    "y": 73,
+    "w": 29,
+    "h": 41
+  },
+  "characters/yeti/eat-4.png": {
+    "sheet": "skifree-characters.png",
+    "x": 219,
+    "y": 73,
+    "w": 23,
+    "h": 41
+  },
+  "characters/yeti/eat-5.png": {
+    "sheet": "skifree-characters.png",
+    "x": 244,
+    "y": 77,
+    "w": 26,
+    "h": 37
+  },
+  "characters/yeti/eat-6.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 117,
+    "w": 26,
+    "h": 37
+  },
+  "characters/dog/walk-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 161,
+    "w": 21,
+    "h": 15
+  },
+  "characters/dog/walk-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 23,
+    "y": 161,
+    "w": 21,
+    "h": 15
+  },
+  "characters/dog/bark-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 46,
+    "y": 157,
+    "w": 19,
+    "h": 19
+  },
+  "characters/dog/bark-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 67,
+    "y": 157,
+    "w": 19,
+    "h": 19
+  },
+  "characters/beginner/ski-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 182,
+    "w": 22,
+    "h": 29
+  },
+  "characters/beginner/ski-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 24,
+    "y": 182,
+    "w": 21,
+    "h": 29
+  },
+  "characters/beginner/crash.png": {
+    "sheet": "skifree-characters.png",
+    "x": 47,
+    "y": 187,
+    "w": 24,
+    "h": 24
+  },
+  "characters/snowboarder/ride-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 73,
+    "y": 182,
+    "w": 20,
+    "h": 29
+  },
+  "characters/snowboarder/ride-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 95,
+    "y": 181,
+    "w": 26,
+    "h": 30
+  },
+  "characters/snowboarder/ride-3.png": {
+    "sheet": "skifree-characters.png",
+    "x": 123,
+    "y": 180,
+    "w": 25,
+    "h": 31
+  },
+  "characters/snowboarder/flip.png": {
+    "sheet": "skifree-characters.png",
+    "x": 150,
+    "y": 179,
+    "w": 32,
+    "h": 32
+  },
+  "characters/snowboarder/ride-4.png": {
+    "sheet": "skifree-characters.png",
+    "x": 184,
+    "y": 182,
+    "w": 30,
+    "h": 29
+  },
+  "objects/chairlift/chair-occupied.png": {
+    "sheet": "skifree-characters.png",
+    "x": 215,
+    "y": 179,
+    "w": 26,
+    "h": 32
+  },
+  "characters/skier-dark-hair/ski-right.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 228,
+    "w": 23,
+    "h": 26
+  },
+  "characters/skier-dark-hair/ski-down-right-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 25,
+    "y": 226,
+    "w": 22,
+    "h": 28
+  },
+  "characters/skier-dark-hair/ski-down-right-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 49,
+    "y": 223,
+    "w": 16,
+    "h": 31
+  },
+  "characters/skier-dark-hair/ski-down.png": {
+    "sheet": "skifree-characters.png",
+    "x": 67,
+    "y": 222,
+    "w": 15,
+    "h": 32
+  },
+  "characters/skier-dark-hair/jump.png": {
+    "sheet": "skifree-characters.png",
+    "x": 84,
+    "y": 222,
+    "w": 32,
+    "h": 32
+  },
+  "characters/skier-dark-hair/flip-upside-down.png": {
+    "sheet": "skifree-characters.png",
+    "x": 118,
+    "y": 222,
+    "w": 29,
+    "h": 32
+  },
+  "characters/skier-dark-hair/flip-headstand.png": {
+    "sheet": "skifree-characters.png",
+    "x": 149,
+    "y": 230,
+    "w": 31,
+    "h": 24
+  },
+  "characters/skier-dark-hair/stand-arms-up.png": {
+    "sheet": "skifree-characters.png",
+    "x": 182,
+    "y": 223,
+    "w": 28,
+    "h": 31
+  },
+  "characters/skier-dark-hair/fall-on-back.png": {
+    "sheet": "skifree-characters.png",
+    "x": 212,
+    "y": 220,
+    "w": 28,
+    "h": 34
+  },
+  "characters/skier-dark-hair/crash-ouch.png": {
+    "sheet": "skifree-characters.png",
+    "x": 242,
+    "y": 223,
+    "w": 31,
+    "h": 31
+  },
+  "characters/skier-dark-hair/sit.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 275,
+    "w": 31,
+    "h": 23
+  },
+  "characters/skier-dark-hair/push-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 33,
+    "y": 272,
+    "w": 23,
+    "h": 26
+  },
+  "characters/skier-dark-hair/push-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 58,
+    "y": 272,
+    "w": 23,
+    "h": 26
+  },
+  "characters/skier-dark-hair/crash-upside-down.png": {
+    "sheet": "skifree-characters.png",
+    "x": 83,
+    "y": 273,
+    "w": 32,
+    "h": 25
+  },
+  "characters/skier-dark-hair/jump-side.png": {
+    "sheet": "skifree-characters.png",
+    "x": 117,
+    "y": 267,
+    "w": 25,
+    "h": 31
+  },
+  "characters/yeti-custom/eat-dark-hair-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 144,
+    "y": 257,
+    "w": 32,
+    "h": 41
+  },
+  "characters/yeti-custom/eat-dark-hair-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 178,
+    "y": 257,
+    "w": 29,
+    "h": 41
+  },
+  "characters/skier-fighter/stand.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 303,
+    "w": 13,
+    "h": 25
+  },
+  "characters/skier-fighter/walk-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 15,
+    "y": 303,
+    "w": 15,
+    "h": 25
+  },
+  "characters/skier-fighter/walk-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 33,
+    "y": 303,
+    "w": 14,
+    "h": 25
+  },
+  "characters/skier-fighter/punch.png": {
+    "sheet": "skifree-characters.png",
+    "x": 49,
+    "y": 303,
+    "w": 20,
+    "h": 25
+  },
+  "characters/skier-fighter/kick.png": {
+    "sheet": "skifree-characters.png",
+    "x": 71,
+    "y": 303,
+    "w": 18,
+    "h": 25
+  },
+  "characters/skier-fighter/stand-pole-low.png": {
+    "sheet": "skifree-characters.png",
+    "x": 91,
+    "y": 303,
+    "w": 19,
+    "h": 25
+  },
+  "characters/skier-fighter/pole-walk-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 112,
+    "y": 303,
+    "w": 16,
+    "h": 25
+  },
+  "characters/skier-fighter/pole-walk-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 130,
+    "y": 303,
+    "w": 15,
+    "h": 25
+  },
+  "characters/skier-fighter/pole-ready-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 147,
+    "y": 301,
+    "w": 22,
+    "h": 27
+  },
+  "characters/skier-fighter/pole-ready-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 171,
+    "y": 301,
+    "w": 21,
+    "h": 27
+  },
+  "characters/skier-fighter/pole-thrust.png": {
+    "sheet": "skifree-characters.png",
+    "x": 194,
+    "y": 301,
+    "w": 33,
+    "h": 27
+  },
+  "characters/skier-fighter-dark-hair/stand.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 333,
+    "w": 13,
+    "h": 25
+  },
+  "characters/skier-fighter-dark-hair/walk-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 15,
+    "y": 333,
+    "w": 15,
+    "h": 25
+  },
+  "characters/skier-fighter-dark-hair/walk-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 33,
+    "y": 333,
+    "w": 14,
+    "h": 25
+  },
+  "characters/skier-fighter-dark-hair/punch.png": {
+    "sheet": "skifree-characters.png",
+    "x": 49,
+    "y": 333,
+    "w": 20,
+    "h": 25
+  },
+  "characters/skier-fighter-dark-hair/kick.png": {
+    "sheet": "skifree-characters.png",
+    "x": 71,
+    "y": 333,
+    "w": 18,
+    "h": 25
+  },
+  "characters/skier-fighter-dark-hair/stand-pole-low.png": {
+    "sheet": "skifree-characters.png",
+    "x": 91,
+    "y": 333,
+    "w": 19,
+    "h": 25
+  },
+  "characters/skier-fighter-dark-hair/pole-walk-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 112,
+    "y": 333,
+    "w": 16,
+    "h": 25
+  },
+  "characters/skier-fighter-dark-hair/pole-walk-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 130,
+    "y": 333,
+    "w": 15,
+    "h": 25
+  },
+  "characters/skier-fighter-dark-hair/pole-ready-1.png": {
+    "sheet": "skifree-characters.png",
+    "x": 147,
+    "y": 331,
+    "w": 22,
+    "h": 27
+  },
+  "characters/skier-fighter-dark-hair/pole-ready-2.png": {
+    "sheet": "skifree-characters.png",
+    "x": 171,
+    "y": 331,
+    "w": 21,
+    "h": 27
+  },
+  "characters/skier-fighter-dark-hair/pole-thrust.png": {
+    "sheet": "skifree-characters.png",
+    "x": 194,
+    "y": 331,
+    "w": 33,
+    "h": 27
+  },
+  "characters/yeti-custom/roar.png": {
+    "sheet": "skifree-characters.png",
+    "x": 0,
+    "y": 361,
+    "w": 28,
+    "h": 41
+  },
+  "characters/yeti-custom/stabbed.png": {
+    "sheet": "skifree-characters.png",
+    "x": 30,
+    "y": 361,
+    "w": 44,
+    "h": 41
+  },
+  "characters/yeti-custom/dead.png": {
+    "sheet": "skifree-characters.png",
+    "x": 76,
+    "y": 374,
+    "w": 41,
+    "h": 28
+  },
+  "objects/trees/small-1.png": {
+    "sheet": "skifree-objects.png",
+    "x": 0,
+    "y": 31,
+    "w": 28,
+    "h": 32
+  },
+  "objects/rocks/rock.png": {
+    "sheet": "skifree-objects.png",
+    "x": 30,
+    "y": 52,
+    "w": 23,
+    "h": 11
+  },
+  "objects/chairlift/tower.png": {
+    "sheet": "skifree-objects.png",
+    "x": 55,
+    "y": 0,
+    "w": 24,
+    "h": 63
+  },
+  "objects/chairlift/chair-empty.png": {
+    "sheet": "skifree-objects.png",
+    "x": 81,
+    "y": 33,
+    "w": 26,
+    "h": 30
+  },
+  "objects/jumps/rainbow-ramp.png": {
+    "sheet": "skifree-objects.png",
+    "x": 109,
+    "y": 55,
+    "w": 32,
+    "h": 8
+  },
+  "objects/snow/bump-small.png": {
+    "sheet": "skifree-objects.png",
+    "x": 143,
+    "y": 59,
+    "w": 16,
+    "h": 4
+  },
+  "objects/snow/bump-large.png": {
+    "sheet": "skifree-objects.png",
+    "x": 161,
+    "y": 55,
+    "w": 24,
+    "h": 8
+  },
+  "objects/snow/bump-field.png": {
+    "sheet": "skifree-objects.png",
+    "x": 187,
+    "y": 31,
+    "w": 64,
+    "h": 32
+  },
+  "objects/trees/stump.png": {
+    "sheet": "skifree-objects.png",
+    "x": 253,
+    "y": 52,
+    "w": 16,
+    "h": 11
+  },
+  "objects/mushroom/mushroom.png": {
+    "sheet": "skifree-objects.png",
+    "x": 271,
+    "y": 52,
+    "w": 8,
+    "h": 11
+  },
+  "objects/trees/small-2.png": {
+    "sheet": "skifree-objects.png",
+    "x": 281,
+    "y": 31,
+    "w": 28,
+    "h": 32
+  },
+  "objects/trees/small-3.png": {
+    "sheet": "skifree-objects.png",
+    "x": 311,
+    "y": 31,
+    "w": 26,
+    "h": 32
+  },
+  "objects/trees/dead.png": {
+    "sheet": "skifree-objects.png",
+    "x": 0,
+    "y": 103,
+    "w": 22,
+    "h": 27
+  },
+  "objects/trees/burning-1.png": {
+    "sheet": "skifree-objects.png",
+    "x": 24,
+    "y": 103,
+    "w": 22,
+    "h": 27
+  },
+  "objects/trees/burning-2.png": {
+    "sheet": "skifree-objects.png",
+    "x": 48,
+    "y": 103,
+    "w": 22,
+    "h": 27
+  },
+  "objects/trees/burning-3.png": {
+    "sheet": "skifree-objects.png",
+    "x": 72,
+    "y": 103,
+    "w": 22,
+    "h": 27
+  },
+  "objects/trees/large.png": {
+    "sheet": "skifree-objects.png",
+    "x": 96,
+    "y": 66,
+    "w": 32,
+    "h": 64
+  },
+  "objects/signs/freestyle.png": {
+    "sheet": "skifree-objects.png",
+    "x": 130,
+    "y": 95,
+    "w": 40,
+    "h": 35
+  },
+  "objects/signs/slalom.png": {
+    "sheet": "skifree-objects.png",
+    "x": 172,
+    "y": 94,
+    "w": 40,
+    "h": 36
+  },
+  "objects/signs/tree-slalom.png": {
+    "sheet": "skifree-objects.png",
+    "x": 214,
+    "y": 94,
+    "w": 44,
+    "h": 36
+  },
+  "objects/signs/start-right.png": {
+    "sheet": "skifree-objects.png",
+    "x": 260,
+    "y": 103,
+    "w": 42,
+    "h": 27
+  },
+  "objects/signs/start-left.png": {
+    "sheet": "skifree-objects.png",
+    "x": 0,
+    "y": 135,
+    "w": 42,
+    "h": 27
+  },
+  "objects/signs/arrow-left.png": {
+    "sheet": "skifree-objects.png",
+    "x": 44,
+    "y": 138,
+    "w": 12,
+    "h": 24
+  },
+  "objects/signs/arrow-right.png": {
+    "sheet": "skifree-objects.png",
+    "x": 58,
+    "y": 138,
+    "w": 12,
+    "h": 24
+  },
+  "objects/signs/smiley-happy.png": {
+    "sheet": "skifree-objects.png",
+    "x": 72,
+    "y": 138,
+    "w": 12,
+    "h": 24
+  },
+  "objects/signs/smiley-sad.png": {
+    "sheet": "skifree-objects.png",
+    "x": 86,
+    "y": 138,
+    "w": 12,
+    "h": 24
+  },
+  "objects/signs/finish-right.png": {
+    "sheet": "skifree-objects.png",
+    "x": 100,
+    "y": 133,
+    "w": 50,
+    "h": 29
+  },
+  "objects/signs/finish-left.png": {
+    "sheet": "skifree-objects.png",
+    "x": 152,
+    "y": 133,
+    "w": 50,
+    "h": 29
+  }
+}
