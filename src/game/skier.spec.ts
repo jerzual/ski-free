@@ -3,7 +3,7 @@ import { config } from "./config";
 import { createSkier, stepSkier } from "./skier";
 
 function run(heading: number, seconds: number, skier = createSkier()) {
-  for (let i = 0; i < seconds * 60; i++) stepSkier(skier, heading, 1 / 60);
+  for (let i = 0; i < seconds * 60; i++) stepSkier(skier, { heading, jump: false }, 1 / 60);
   return skier;
 }
 
@@ -41,7 +41,7 @@ it("never moves uphill", () => {
   const skier = createSkier();
   let y = 0;
   for (let i = 0; i < 1200; i++) {
-    stepSkier(skier, Math.sin(i / 20) * (Math.PI / 2), 1 / 60);
+    stepSkier(skier, { heading: Math.sin(i / 20) * (Math.PI / 2), jump: false }, 1 / 60);
     expect(skier.y).toBeGreaterThanOrEqual(y);
     y = skier.y;
   }

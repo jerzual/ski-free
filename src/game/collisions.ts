@@ -1,0 +1,42 @@
+import { config } from "./config";
+import { objectRules, type WorldObject } from "./objects";
+import { crash, launch, type Skier } from "./skier";
+
+const SKIER_HALF_WIDTH = 0.25;
+const SKIER_HALF_DEPTH = 0.1;
+
+function touches(skier: Skier, object: WorldObject): boolean {
+  const { halfWidth, halfDepth, height } = objectRules[object.kind];
+  return (
+    skier.z < height &&
+    Math.abs(skier.x - object.x) < halfWidth + SKIER_HALF_WIDTH &&
+    Math.abs(skier.y - object.y) < halfDepth + SKIER_HALF_DEPTH
+  );
+}
+
+/** Applies the effect of whatever the skier touches. */
+export function collide(skier: Skier, objects: readonly WorldObject[]): void {
+  const { maxSpeed, minLaunchSpeed, rampVelocity, bumpVelocity, bumpSpeedLoss } = config.skier;
+
+  for (const object of objects) {
+    if (skier.state === "crashed") return;
+    if (!touches(skier, object)) continue;
+
+    const { effect } = objectRules[object.kind];
+    if (effect === "solid") {
+      if (skier.invulnerableSeconds > 0) {
+        // Lasts until the skier has left the obstacle, so they can't crash twice on it.
+        skier.invulnerableSeconds = Math.max(skier.invulnerableSeconds, 0.1);
+      } else {
+        crash(skier);
+      }
+    } else if (skier.state === "skiing" && skier.speed >= minLaunchSpeed) {
+      if (effect === "ramp") {
+        launch(skier, rampVelocity * (0.5 + (0.5 * skier.speed) / maxSpeed));
+      } else {
+        skier.speed *= 1 - bumpSpeedLoss;
+        launch(skier, bumpVelocity);
+      }
+    }
+  }
+}

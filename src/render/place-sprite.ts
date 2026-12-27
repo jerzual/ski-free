@@ -10,15 +10,20 @@ const CLEARANCE = 2.5;
 
 const point = { x: 0, y: 0, z: 0, turn: 0 };
 
-/** Stands a sprite on the slope, facing the camera. `dx` and `dy` are relative to the skier. */
+/**
+ * Stands a sprite on the slope, facing the camera. `dx` and `dy` are relative to the skier, and
+ * `lift` is the height above the ground.
+ */
 export function placeSprite(
   object: Object3D,
   sprite: Pick<Sprite, "width" | "height">,
   dx: number,
   dy: number,
+  lift = 0,
   mirrored = false,
 ): void {
-  const { x, y, z, turn } = project(dx, dy, point);
+  const { x, y: groundY, z, turn } = project(dx, dy, point);
+  const y = groundY + lift;
   object.visible = Math.abs(turn) < Math.PI / 2;
   if (!object.visible) return;
 

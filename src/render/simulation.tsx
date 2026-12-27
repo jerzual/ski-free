@@ -1,6 +1,6 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect } from "react";
-import { steerWithGamepads, steerWithPointer } from "../game/input/steering";
+import { jumpWithPointer, steerWithGamepads, steerWithPointer } from "../game/input/steering";
 import { session } from "../game/session";
 import { useUiStore } from "../ui/store";
 
@@ -14,8 +14,15 @@ export function Simulation() {
         event.clientX - window.innerWidth / 2,
         event.clientY - window.innerHeight / 2,
       );
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button === 0) jumpWithPointer(session.steering);
+    };
     window.addEventListener("pointermove", onPointerMove);
-    return () => window.removeEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
   }, []);
 
   // A negative priority runs first, and keeps automatic rendering.

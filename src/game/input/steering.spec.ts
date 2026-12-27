@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createSteering, steerWithGamepads, steerWithPointer } from "./steering";
+import { createSteering, jumpWithPointer, steerWithGamepads, steerWithPointer } from "./steering";
 
-const pad = (x: number, y: number, connected = true) => ({ axes: [x, y, 0, 0], connected });
+const pad = (x: number, y: number, connected = true, pressed = false) => ({
+  axes: [x, y, 0, 0],
+  buttons: [{ pressed }],
+  connected,
+});
 
 function pointer(x: number, y: number) {
   const steering = createSteering();
@@ -42,14 +46,30 @@ describe("steering", () => {
     steerWithPointer(steering, 0, 100);
     steerWithPointer(steering, 5, -5);
     steerWithGamepads(steering, [null, pad(0.1, -0.1)]);
-    expect(steering).toEqual({ heading: 0, device: "mouse" });
+    expect(steering).toMatchObject({ heading: 0, device: "mouse" });
   });
 
   it("switches to the last device used, skipping idle and disconnected pads", () => {
     const steering = createSteering();
     steerWithGamepads(steering, [pad(-1, 0, false), pad(0, 0), pad(0, 1)]);
-    expect(steering).toEqual({ heading: 0, device: "gamepad" });
+    expect(steering).toMatchObject({ heading: 0, device: "gamepad" });
     steerWithPointer(steering, 100, 0);
     expect(steering.device).toBe("mouse");
+  });
+
+  it("jumps once per press on both devices", () => {
+    const steering = createSteering();
+    jumpWithPointer(steering);
+    expect(steering.jump).toBe(true);
+
+    steering.jump = false;
+    steerWithGamepads(steering, [pad(0, 0, true, true)]);
+    expect(steering).toMatchObject({ jump: true, device: "gamepad" });
+    steering.jump = false;
+    steerWithGamepads(steering, [pad(0, 0, true, true)]);
+    expect(steering.jump).toBe(false);
+    steerWithGamepads(steering, [pad(0, 0)]);
+    steerWithGamepads(steering, [pad(0, 0, true, true)]);
+    expect(steering.jump).toBe(true);
   });
 });

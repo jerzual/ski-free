@@ -19,21 +19,34 @@ export interface Sprite {
 
 /** The sprites are not in the repository: this is empty on a fresh clone. */
 const files = import.meta.glob<string>(
-  ["/assets/sprites/characters/skier/*.png", "/assets/sprites/objects/trees/*.png"],
+  [
+    "/assets/sprites/characters/skier/*.png",
+    "/assets/sprites/objects/{trees,rocks,snow,jumps}/*.png",
+  ],
   { eager: true, query: "?url", import: "default" },
 );
 
 /** A unit quad standing on its bottom edge. */
 export const spriteGeometry = new PlaneGeometry(1, 1).translate(0, 0.5, 0);
 
+/** Sizes in pixels, for objects that would play differently as a tall block. */
+const placeholderSizes: Record<string, [number, number]> = {
+  "objects/trees/large": [32, 64],
+  "objects/trees/stump": [16, 11],
+  "objects/rocks/rock": [23, 11],
+  "objects/snow/bump-small": [16, 4],
+  "objects/snow/bump-large": [24, 8],
+  "objects/jumps/rainbow-ramp": [32, 8],
+};
+
 /** A plain framed block, with a colour that depends on the name. */
 function createPlaceholder(name: string): Texture {
-  const [width, height] = [16, 28];
+  const [width, height] = placeholderSizes[name] ?? [22, 28];
   const hue = [...name].reduce((sum, letter) => sum + letter.charCodeAt(0) * 37, 0);
   const pixels = new Uint8Array(width * height * 4);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
-      const isFrame = x < 2 || y < 2 || x >= width - 2 || y >= height - 2;
+      const isFrame = x < 1 || y < 1 || x >= width - 1 || y >= height - 1;
       const rgb = isFrame ? [30, 30, 40] : [80 + (hue % 150), 80 + ((hue >> 2) % 150), 150];
       pixels.set([...rgb, 255], (y * width + x) * 4);
     }

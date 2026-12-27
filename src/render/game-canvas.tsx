@@ -2,11 +2,11 @@ import { Canvas } from "@react-three/fiber";
 import { config } from "../game/config";
 import { Mountain } from "./mountain";
 import { palette } from "./palette";
-import { PreviewTrees } from "./preview-trees";
 import { CAMERA_POSITION } from "./projection";
 import { createRenderer } from "./renderer";
 import { Simulation } from "./simulation";
 import { SkierSprite } from "./skier-sprite";
+import { WorldObjects } from "./world-objects";
 
 const camera = { position: CAMERA_POSITION, fov: config.framing.cameraFovDegrees };
 
@@ -19,7 +19,7 @@ export function GameCanvas() {
       <directionalLight position={[-6, 4.5, 6.6]} intensity={2} />
       <Simulation />
       <Mountain />
-      <PreviewTrees />
+      <WorldObjects />
       <SkierSprite />
     </Canvas>
   );

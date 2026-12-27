@@ -1,17 +1,38 @@
+import type { Skier } from "../game/skier";
+
 const degrees = (value: number) => (value * Math.PI) / 180;
 
-export const skierFrames = [
-  "characters/skier/ski-down",
-  "characters/skier/ski-down-right-2",
-  "characters/skier/ski-down-right-1",
-  "characters/skier/ski-right",
+const names = [
+  "ski-down",
+  "ski-down-right-2",
+  "ski-down-right-1",
+  "ski-right",
+  "jump",
+  "jump-side",
+  "crash-ouch",
+  "sit",
 ] as const;
 
-export type SkierFrame = (typeof skierFrames)[number];
+export type SkierFrame = `characters/skier/${(typeof names)[number]}`;
+
+export const skierFrames = names.map((name): SkierFrame => `characters/skier/${name}`);
+
+/** After a crash, the skier sits up for this long before leaving. */
+const SIT_SECONDS = 0.5;
 
 /** The sprites only face right: negative headings use them mirrored. */
-export function skierFrame(heading: number): SkierFrame {
+export function skierFrame({
+  state,
+  heading,
+  crashSeconds,
+}: Pick<Skier, "state" | "heading" | "crashSeconds">): SkierFrame {
   const angle = Math.abs(heading);
+  if (state === "crashed") {
+    return crashSeconds > SIT_SECONDS ? "characters/skier/crash-ouch" : "characters/skier/sit";
+  }
+  if (state === "airborne") {
+    return angle < degrees(30) ? "characters/skier/jump" : "characters/skier/jump-side";
+  }
   if (angle < degrees(15)) return "characters/skier/ski-down";
   if (angle < degrees(45)) return "characters/skier/ski-down-right-2";
   if (angle < degrees(75)) return "characters/skier/ski-down-right-1";

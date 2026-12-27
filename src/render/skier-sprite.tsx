@@ -17,29 +17,41 @@ const shadowMaterial = new MeshBasicNodeMaterial({
   depthWrite: false,
 });
 
+const BLINKS_PER_SECOND = 8;
+
 export function SkierSprite() {
   const sprites = use(loading);
   const mesh = useRef<Mesh>(null);
+  const shadow = useRef<Mesh>(null);
 
   useFrame(() => {
-    if (!mesh.current) return;
-    const { heading } = session.skier;
-    const sprite = sprites[skierFrame(heading)];
+    if (!mesh.current || !shadow.current) return;
+    const { skier, view } = session;
+    const frame = skierFrame(skier);
+    const sprite = sprites[frame];
+    // The crash sprite contains text, which can't be mirrored.
+    const mirrored = skier.heading < 0 && frame !== "characters/skier/crash-ouch";
     mesh.current.material = sprite.material;
-    placeSprite(mesh.current, sprite, 0, 0, heading < 0);
+    placeSprite(mesh.current, sprite, 0, 0, view.z, mirrored);
+
+    const blink = Math.floor(skier.invulnerableSeconds * BLINKS_PER_SECOND * 2) % 2;
+    if (blink === 1) mesh.current.visible = false;
+
+    const size = 1 / (1 + view.z * 0.25);
+    shadow.current.scale.set(0.8 * size, 0.4 * size, 1);
   });
 
   return (
     <>
       <mesh
+        ref={shadow}
         material={shadowMaterial}
         position={[0, Math.cos(SLOPE) * 0.05, Math.sin(SLOPE) * 0.05]}
         rotation-x={SLOPE - Math.PI / 2}
-        scale={[0.8, 0.4, 1]}
       >
         <circleGeometry args={[1, 24]} />
       </mesh>
-      <mesh ref={mesh} geometry={spriteGeometry} material={sprites[skierFrames[0]].material} />
+      <mesh ref={mesh} geometry={spriteGeometry} material={sprites[skierFrames[0]!].material} />
     </>
   );
 }

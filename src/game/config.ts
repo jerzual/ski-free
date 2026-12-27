@@ -22,6 +22,16 @@ export const config = {
   world: {
     chunkSize: 16,
     pixelsPerUnit: 16,
+    /** Chance for each 4 x 4 cell to hold an object, at the start and at full difficulty. */
+    startDensity: 0.25,
+    maxDensity: 0.55,
+    maxDensityDistance: 1500,
+    /** Smallest distance between two objects: always leaves a way through. */
+    minSpacing: 3,
+    startClearRadius: 9,
+    /** No tree this far below a ramp, where the skier lands without much control. */
+    landingLength: 14,
+    landingHalfWidth: 2.5,
   },
   input: {
     /** The cursor has no clear direction this close to the skier. */
@@ -35,6 +45,17 @@ export const config = {
     /** Higher turns faster: about 63% of the turn is done after 1 / turnRate seconds. */
     turnRate: 9,
     crashSeconds: 1.5,
+    invulnerableSeconds: 1,
+    gravity: 14,
+    jumpVelocity: 4.5,
+    /** At full speed. Slower skiers get less height. */
+    rampVelocity: 8,
+    bumpVelocity: 2.2,
+    bumpSpeedLoss: 0.15,
+    /** Below this speed, ramps and bumps do nothing. */
+    minLaunchSpeed: 3,
+    /** How well the skier turns in the air, compared to the ground. */
+    airControl: 0.15,
   },
   scoring: {
     comboWindowSeconds: 4,
