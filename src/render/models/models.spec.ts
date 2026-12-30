@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { modelNames } from "./load-model";
 
 const files = import.meta.glob<string>("/assets/models/*.glb", {
   eager: true,
@@ -26,7 +27,7 @@ it("exports the parts that the game moves", () => {
 });
 
 it("exports the scenery as single objects", () => {
-  for (const name of ["tree-small-1", "tree-small-2", "tree-small-3"]) {
+  for (const name of modelNames.filter((name) => name !== "skier")) {
     expect(objectNames(name)).toEqual([name]);
   }
 });

@@ -30,7 +30,7 @@ export const objectRules: Record<ObjectKind, ObjectRules> = {
     halfDepth: 0.25,
     height: Infinity,
     weight: 18,
-    variants: 1,
+    variants: 2,
   },
   rock: {
     effect: "solid",
@@ -38,7 +38,7 @@ export const objectRules: Record<ObjectKind, ObjectRules> = {
     halfDepth: 0.2,
     height: 0.4,
     weight: 12,
-    variants: 1,
+    variants: 2,
   },
   stump: {
     effect: "solid",

@@ -9,16 +9,11 @@ import { loadSprites, type Sprite, spriteGeometry } from "./sprites";
 
 /** One look per variant. Must match the number of variants in the game rules. */
 const looks: Record<Exclude<ObjectKind, "gate">, readonly string[]> = {
-  smallTree: [
-    "model/tree-small-1",
-    "model/tree-small-2",
-    "model/tree-small-3",
-    "objects/trees/dead",
-  ],
-  largeTree: ["objects/trees/large"],
-  rock: ["objects/rocks/rock"],
-  stump: ["objects/trees/stump"],
-  bump: ["objects/snow/bump-small", "objects/snow/bump-large"],
+  smallTree: ["model/tree-small-1", "model/tree-small-2", "model/tree-small-3", "model/tree-dead"],
+  largeTree: ["model/tree-large-1", "model/tree-large-2"],
+  rock: ["model/rock-1", "model/rock-2"],
+  stump: ["model/stump"],
+  bump: ["model/bump-1", "model/bump-2"],
   ramp: ["objects/jumps/rainbow-ramp"],
 };
 
@@ -38,6 +33,9 @@ const loading = Promise.all([
 /** Beyond these distances objects are off screen, even the tallest ones. */
 const UPHILL_LIMIT = -24;
 const DOWNHILL_LIMIT = 22;
+
+/** In radians, for the models lying on the slope. */
+const MAX_TURN = 0.25;
 
 export function WorldObjects() {
   const [sprites, instances] = use(loading);
@@ -73,9 +71,12 @@ export function WorldObjects() {
         continue;
       }
       const look = looks[kind][variant]!;
-      // The place decides on the angle, so that trees don't all look the same.
-      if (isModel(look)) instances[look.slice("model/".length)]!.add(dx, dy, x * 7);
-      else draw(sprites[look]!, dx, dy);
+      if (isModel(look)) {
+        // The place decides on the angle, so that they don't all look the same. Only trees can
+        // turn completely: the others are cut to fit the slope.
+        const angle = look.startsWith("model/tree") ? x * 7 : Math.sin(x * 7) * MAX_TURN;
+        instances[look.slice("model/".length)]!.add(dx, dy, angle);
+      } else draw(sprites[look]!, dx, dy);
     }
 
     for (let i = used; i < pool.length; i++) pool[i]!.visible = false;
