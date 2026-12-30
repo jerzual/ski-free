@@ -1,0 +1,157 @@
+import { type ReactNode, useState } from "react";
+import { config } from "../../../game/config";
+import { Button, Card } from "../../../ui";
+import { modelNames } from "../load-model";
+import "./demo.css";
+import { type SkierAction, Viewer } from "./viewer";
+
+/** `tree-small-2` is a variant of `tree-small`. */
+const families = new Map<string, string[]>();
+for (const name of modelNames) {
+  const family = name.replace(/-\d+$/, "");
+  families.set(family, [...(families.get(family) ?? []), name]);
+}
+
+const ACTIONS: SkierAction[] = ["ski", "tuck", "jump", "trick", "crash"];
+const CLOSE = 11;
+const { cameraDistance } = config.framing;
+
+function Choice<Value extends string>({
+  label,
+  values,
+  value,
+  onChange,
+}: {
+  label: string;
+  values: readonly Value[];
+  value: Value;
+  onChange(value: Value): void;
+}) {
+  return (
+    <fieldset>
+      <legend>{label}</legend>
+      <div className="models-choice">
+        {values.map((option) => (
+          <Button
+            key={option}
+            size="small"
+            color={option === value ? "yellow" : "paper"}
+            aria-pressed={option === value}
+            onClick={() => onChange(option)}
+          >
+            {option}
+          </Button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function Toggle({
+  checked,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  onChange(checked: boolean): void;
+  children: ReactNode;
+}) {
+  return (
+    <label>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      {children}
+    </label>
+  );
+}
+
+export function Demo() {
+  const [family, setFamily] = useState("skier");
+  const variants = families.get(family) ?? [];
+  const [variant, setVariant] = useState("skier");
+  const [degrees, setDegrees] = useState(0);
+  const [action, setAction] = useState<SkierAction>("ski");
+  const [hasOutline, setOutline] = useState(true);
+  const [hasSnow, setSnow] = useState(true);
+  const [distance, setDistance] = useState(CLOSE);
+  const [cameraKey, setCameraKey] = useState(0);
+
+  // Skiers never look uphill.
+  const limit = family === "skier" ? 90 : 180;
+
+  return (
+    <main className="models">
+      <Viewer
+        model={variant}
+        angle={(degrees * Math.PI) / 180}
+        action={action}
+        hasOutline={hasOutline}
+        hasSnow={hasSnow}
+        distance={distance}
+        cameraKey={cameraKey}
+      />
+      <Card title="3D models" titleLevel="h1" className="models-panel">
+        <Choice
+          label="Model"
+          values={[...families.keys()]}
+          value={family}
+          onChange={(name) => {
+            setFamily(name);
+            setVariant(families.get(name)![0]!);
+            setOutline(name === "skier");
+            setDegrees(0);
+          }}
+        />
+        {variants.length > 1 && (
+          <Choice
+            label="Variant"
+            values={variants.map((name) => name.slice(family.length + 1))}
+            value={variant.slice(family.length + 1)}
+            onChange={(number) => setVariant(`${family}-${number}`)}
+          />
+        )}
+        {family === "skier" && (
+          <Choice<SkierAction>
+            label="Action"
+            values={ACTIONS}
+            value={action}
+            onChange={setAction}
+          />
+        )}
+        <label>
+          Orientation: {degrees}°
+          <input
+            type="range"
+            min={-limit}
+            max={limit}
+            value={degrees}
+            onChange={(event) => setDegrees(event.target.valueAsNumber)}
+          />
+        </label>
+        <div className="models-choice">
+          <Toggle checked={hasOutline} onChange={setOutline}>
+            Outline
+          </Toggle>
+          <Toggle checked={hasSnow} onChange={setSnow}>
+            Snow
+          </Toggle>
+          <Toggle
+            checked={distance === cameraDistance}
+            onChange={(isFar) => setDistance(isFar ? cameraDistance : CLOSE)}
+          >
+            Size in the game
+          </Toggle>
+        </div>
+        <Button size="small" onClick={() => setCameraKey(cameraKey + 1)}>
+          Reset camera
+        </Button>
+        <small>
+          Drag to look around, scroll to zoom. The camera starts at the angle of the game.
+        </small>
+      </Card>
+    </main>
+  );
+}

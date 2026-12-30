@@ -1,0 +1,32 @@
+import { expect, it } from "vitest";
+
+const files = import.meta.glob<string>("/assets/models/*.glb", {
+  eager: true,
+  query: "?inline",
+  import: "default",
+});
+
+/** Names of the objects in an exported model. */
+function objectNames(model: string): string[] {
+  const data = files[`/assets/models/${model}.glb`]!.split(",")[1]!;
+  const bytes = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0));
+  const length = new DataView(bytes.buffer).getUint32(12, true);
+  const { nodes } = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + length)));
+  return nodes.map(({ name }: { name: string }) => name).sort();
+}
+
+it("exports the parts that the game moves", () => {
+  const pairs = ["arm", "forearm", "pole", "leg", "shin", "boot", "ski"].flatMap((part) => [
+    `${part}-left`,
+    `${part}-right`,
+  ]);
+  expect(objectNames("skier")).toEqual(
+    ["body", "face", "hat-tip", "head", "skier", ...pairs].sort(),
+  );
+});
+
+it("exports the scenery as single objects", () => {
+  for (const name of ["tree-small-1", "tree-small-2", "tree-small-3"]) {
+    expect(objectNames(name)).toEqual([name]);
+  }
+});

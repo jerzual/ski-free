@@ -3,15 +3,16 @@ import { use, useRef } from "react";
 import { type Group, Mesh } from "three/webgpu";
 import { type ObjectKind, objectRules } from "../game/objects";
 import { session } from "../game/session";
+import { loadInstances } from "./models/instances";
 import { placeSprite } from "./place-sprite";
 import { loadSprites, type Sprite, spriteGeometry } from "./sprites";
 
-/** One sprite per variant. Must match the number of variants in the game rules. */
+/** One look per variant. Must match the number of variants in the game rules. */
 const looks: Record<Exclude<ObjectKind, "gate">, readonly string[]> = {
   smallTree: [
-    "objects/trees/small-1",
-    "objects/trees/small-2",
-    "objects/trees/small-3",
+    "model/tree-small-1",
+    "model/tree-small-2",
+    "model/tree-small-3",
     "objects/trees/dead",
   ],
   largeTree: ["objects/trees/large"],
@@ -27,14 +28,19 @@ const gateSigns = [
   { name: "objects/signs/arrow-left", offset: objectRules.gate.halfWidth },
 ];
 
-const loading = loadSprites([...Object.values(looks).flat(), ...gateSigns.map(({ name }) => name)]);
+const isModel = (look: string) => look.startsWith("model/");
+const names = [...new Set(Object.values(looks).flat())];
+const loading = Promise.all([
+  loadSprites([...names.filter((name) => !isModel(name)), ...gateSigns.map(({ name }) => name)]),
+  loadInstances(names.filter(isModel).map((name) => name.slice("model/".length))),
+]);
 
 /** Beyond these distances objects are off screen, even the tallest ones. */
 const UPHILL_LIMIT = -24;
 const DOWNHILL_LIMIT = 22;
 
 export function WorldObjects() {
-  const sprites = use(loading);
+  const [sprites, instances] = use(loading);
   const group = useRef<Group>(null);
 
   // Meshes are reused from one frame to the next, whatever object they show.
@@ -43,6 +49,7 @@ export function WorldObjects() {
     const { children } = group.current;
     const pool = children as Mesh[];
     let used = 0;
+    for (const { clear } of Object.values(instances)) clear();
 
     const draw = (sprite: Sprite, dx: number, dy: number) => {
       let mesh = pool[used];
@@ -63,13 +70,23 @@ export function WorldObjects() {
 
       if (kind === "gate") {
         for (const { name, offset } of gateSigns) draw(sprites[name]!, dx + offset, dy);
-      } else {
-        draw(sprites[looks[kind][variant]!]!, dx, dy);
+        continue;
       }
+      const look = looks[kind][variant]!;
+      // The place decides on the angle, so that trees don't all look the same.
+      if (isModel(look)) instances[look.slice("model/".length)]!.add(dx, dy, x * 7);
+      else draw(sprites[look]!, dx, dy);
     }
 
     for (let i = used; i < pool.length; i++) pool[i]!.visible = false;
   });
 
-  return <group ref={group} />;
+  return (
+    <>
+      <group ref={group} />
+      {Object.entries(instances).map(([name, { mesh }]) => (
+        <primitive key={name} object={mesh} />
+      ))}
+    </>
+  );
 }

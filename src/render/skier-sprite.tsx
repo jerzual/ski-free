@@ -19,6 +19,9 @@ const shadowMaterial = new MeshBasicNodeMaterial({
 
 const BLINKS_PER_SECOND = 8;
 
+/** Temporary: compares the sprite with the rough 3D model. */
+export const usesSkierModel = new URLSearchParams(window.location.search).get("skier") === "3d";
+
 export function SkierSprite() {
   const sprites = use(loading);
   const mesh = useRef<Mesh>(null);
@@ -37,7 +40,7 @@ export function SkierSprite() {
 
     const blink = Math.floor(skier.invulnerableSeconds * BLINKS_PER_SECOND * 2) % 2;
     // The eating sprites of the yeti show the skier too.
-    if (blink === 1 || yeti.state === "eating") mesh.current.visible = false;
+    if (blink === 1 || yeti.state === "eating" || usesSkierModel) mesh.current.visible = false;
 
     const size = 1 / (1 + z * 0.25);
     shadow.current.scale.set(0.8 * size, 0.4 * size, 1);

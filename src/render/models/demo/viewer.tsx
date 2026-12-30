@@ -1,0 +1,116 @@
+import { OrbitControls } from "@react-three/drei";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Suspense, use, useEffect } from "react";
+import { Color, DoubleSide, Group, type Object3D } from "three/webgpu";
+import { config } from "../../../game/config";
+import { Lights } from "../../lights";
+import { palette } from "../../palette";
+import { CAMERA_ELEVATION, SLOPE } from "../../projection";
+import { createRenderer } from "../../renderer";
+import { createToonMaterial } from "../../toon-material";
+import { loadModel } from "../load-model";
+import { addOutline } from "../model-material";
+import type { PoseInput } from "../skier-pose";
+import { createSkierRig } from "../skier-rig";
+
+export type SkierAction = "ski" | "tuck" | "jump" | "trick" | "crash";
+
+export interface ViewerProps {
+  model: string;
+  /** In radians. */
+  angle: number;
+  action: SkierAction;
+  hasOutline: boolean;
+  hasSnow: boolean;
+  /** Distance of the camera, in units. */
+  distance: number;
+  /** Changes to put the camera back where it is in the game. */
+  cameraKey: number;
+}
+
+const ground = createToonMaterial(palette.snow);
+ground.side = DoubleSide;
+
+const { maxSpeed, tuckExtraSpeed, trickSeconds } = config.skier;
+
+function skierState(action: SkierAction, heading: number, seconds: number): PoseInput {
+  const skier: PoseInput = { state: "skiing", heading, speed: maxSpeed, trickSeconds: 0 };
+  if (action === "tuck") return { ...skier, heading: 0, speed: maxSpeed + tuckExtraSpeed };
+  if (action === "jump") return { ...skier, state: "airborne" };
+  if (action === "crash") return { ...skier, state: "crashed" };
+  // One flip, then a pause.
+  const time = seconds % (trickSeconds * 2);
+  if (action === "trick") {
+    return { ...skier, state: "airborne", trickSeconds: Math.max(0, trickSeconds - time) };
+  }
+  return skier;
+}
+
+// Outside of the components: these change the model, so they must run only once.
+const skierLoading = loadModel("skier").then(createSkierRig);
+
+const scenery = new Map<string, Promise<Group>>();
+function loadScenery(name: string) {
+  let loading = scenery.get(name);
+  if (!loading) {
+    loading = loadModel(name).then(({ root }) => {
+      addOutline(root);
+      return new Group().add(root);
+    });
+    scenery.set(name, loading);
+  }
+  return loading;
+}
+
+function showOutline(root: Object3D, isVisible: boolean) {
+  root.traverse((object) => {
+    if (object.name === "outline") object.visible = isVisible;
+  });
+}
+
+function Skier({ angle, action, hasOutline }: ViewerProps) {
+  const rig = use(skierLoading);
+  useFrame(({ clock }, delta) => {
+    rig.update(skierState(action, angle, clock.elapsedTime), delta);
+    showOutline(rig.root, hasOutline);
+  });
+  return <primitive object={rig.root} />;
+}
+
+function Scenery({ model: name, angle, hasOutline }: ViewerProps) {
+  const root = use(loadScenery(name));
+  useFrame(() => showOutline(root, hasOutline));
+  return <primitive object={root} rotation-y={angle} />;
+}
+
+function Camera({ distance, cameraKey }: ViewerProps) {
+  const camera = useThree((state) => state.camera);
+  useEffect(() => {
+    camera.position.set(
+      0,
+      1 + Math.sin(CAMERA_ELEVATION) * distance,
+      Math.cos(CAMERA_ELEVATION) * distance,
+    );
+    camera.lookAt(0, 1, 0);
+  }, [camera, distance, cameraKey]);
+  return <OrbitControls key={`${distance} ${cameraKey}`} target={[0, 1, 0]} />;
+}
+
+/** One model, with the renderer, lights and materials of the game. */
+export function Viewer(props: ViewerProps) {
+  return (
+    <Canvas flat gl={createRenderer} camera={{ fov: config.framing.cameraFovDegrees }}>
+      <primitive attach="background" object={new Color(palette.ranges[0].lit)} />
+      <Lights />
+      <Camera {...props} />
+      {props.hasSnow && (
+        <mesh rotation-x={SLOPE - Math.PI / 2} material={ground}>
+          <planeGeometry args={[7, 7]} />
+        </mesh>
+      )}
+      <Suspense fallback={null}>
+        {props.model === "skier" ? <Skier {...props} /> : <Scenery key={props.model} {...props} />}
+      </Suspense>
+    </Canvas>
+  );
+}

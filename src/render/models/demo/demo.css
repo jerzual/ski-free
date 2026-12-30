@@ -1,0 +1,43 @@
+html,
+body,
+#root,
+.models {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.models-panel {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  width: 21rem;
+  max-height: calc(100% - 2.75rem);
+  overflow: auto;
+}
+
+.models fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.models legend {
+  margin-bottom: 0.4rem;
+  font-family: var(--ui-font-display);
+}
+
+.models-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.75rem;
+}
+
+.models-choice button {
+  padding: 0.25em 0.8em;
+}
+
+.models input[type="range"] {
+  display: block;
+  width: 100%;
+}

@@ -10,6 +10,7 @@
   "scripts": {
     "start": "vite",
     "build": "vite build",
+    "models": "blender --background art/models.blend --python-exit-code 1 --python art/export.py",
     "lint": "oxlint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest",

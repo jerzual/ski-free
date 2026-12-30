@@ -7,6 +7,7 @@ export const palette = {
   snowShade: "#e3e8f6",
   snowSpeck: "#b4bfd8",
   shadow: "#5b6b8c",
+  outline: "#1b1330",
   track: "#8d9cc4",
 
   /** Ambient light, tinted so that shaded snow turns lavender instead of grey. */

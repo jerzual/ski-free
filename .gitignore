@@ -56,3 +56,5 @@ dist/
 # local-only inspiration images (third-party art, not redistributed)
 ROADMAP.md
 
+# Blender backups
+*.blend[0-9]*
