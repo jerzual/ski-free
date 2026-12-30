@@ -4,6 +4,7 @@ import { Mountain } from "./mountain";
 import { palette } from "./palette";
 import { CAMERA_POSITION } from "./projection";
 import { createRenderer } from "./renderer";
+import { Scenery } from "./scenery";
 import { Simulation } from "./simulation";
 import { SkierSprite } from "./skier-sprite";
 import { YetiSprite } from "./yeti-sprite";
@@ -14,11 +15,11 @@ const camera = { position: CAMERA_POSITION, fov: config.framing.cameraFovDegrees
 export function GameCanvas() {
   return (
     <Canvas flat gl={createRenderer} camera={camera}>
-      <color attach="background" args={[palette.sky]} />
-      <hemisphereLight args={["#ffffff", "#c3d0e6", 1.2]} />
+      <hemisphereLight args={[palette.skyLight, palette.groundLight, 1.2]} />
       {/* From the left, so that the right flank falls into shade and shows the volume. */}
       <directionalLight position={[-6, 4.5, 6.6]} intensity={2} />
       <Simulation />
+      <Scenery />
       <Mountain />
       <WorldObjects />
       <SkierSprite />

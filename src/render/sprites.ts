@@ -1,3 +1,4 @@
+import { saturation, texture, vec4 } from "three/tsl";
 import {
   DataTexture,
   DoubleSide,
@@ -9,6 +10,7 @@ import {
   TextureLoader,
 } from "three/webgpu";
 import { config } from "../game/config";
+import { palette } from "./palette";
 
 export interface Sprite {
   material: MeshBasicNodeMaterial;
@@ -59,6 +61,9 @@ function createPlaceholder(name: string): Texture {
   return texture;
 }
 
+/** Sprites that are only there to be avoided, or to look nice. */
+const SCENERY = /^objects\/(trees|rocks|snow)\//;
+
 async function loadSprite(name: string): Promise<Sprite> {
   const url = files[`/assets/sprites/${name}.png`];
   const map = url ? await new TextureLoader().loadAsync(url) : createPlaceholder(name);
@@ -68,9 +73,14 @@ async function loadSprite(name: string): Promise<Sprite> {
   map.generateMipmaps = false;
 
   const { width, height } = map.image as { width: number; height: number };
+  // Double-sided, because mirrored sprites are seen from behind.
+  const material = new MeshBasicNodeMaterial({ map, alphaTest: 0.5, side: DoubleSide });
+  if (SCENERY.test(name)) {
+    const texel = texture(map);
+    material.colorNode = vec4(saturation(texel.rgb, palette.scenerySaturation), texel.a);
+  }
   return {
-    // Double-sided, because mirrored sprites are seen from behind.
-    material: new MeshBasicNodeMaterial({ map, alphaTest: 0.5, side: DoubleSide }),
+    material,
     width: width / config.world.pixelsPerUnit,
     height: height / config.world.pixelsPerUnit,
   };
