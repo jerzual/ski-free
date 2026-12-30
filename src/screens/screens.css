@@ -79,6 +79,32 @@
   }
 }
 
+/* Above the skier, who is always in the centre. */
+.ouch {
+  position: absolute;
+  bottom: calc(50% + 9vh);
+  left: 50%;
+  animation: ouch 1.1s ease-out forwards;
+}
+
+@keyframes ouch {
+  from {
+    transform: translate(-50%, 40%) rotate(-8deg) scale(0.3);
+  }
+  18% {
+    transform: translate(-50%, 0) rotate(-8deg) scale(1.2);
+  }
+  30%,
+  75% {
+    opacity: 1;
+    transform: translate(-50%, 0) rotate(-8deg) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, 0) rotate(-8deg) scale(1);
+  }
+}
+
 .escaped {
   margin: 0;
   animation: escaped 2.5s ease-in forwards;

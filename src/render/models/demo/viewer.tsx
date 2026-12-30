@@ -31,13 +31,20 @@ export interface ViewerProps {
 const ground = createToonMaterial(palette.snow);
 ground.side = DoubleSide;
 
-const { maxSpeed, tuckExtraSpeed, trickSeconds } = config.skier;
+const { maxSpeed, tuckExtraSpeed, trickSeconds, crashSeconds, crashSpeedKept, slideBraking } =
+  config.skier;
 
 function skierState(action: SkierAction, heading: number, seconds: number): PoseInput {
-  const skier: PoseInput = { state: "skiing", heading, speed: maxSpeed, trickSeconds: 0 };
+  const skier: PoseInput = { state: "skiing", heading, speed: 0, trickSeconds: 0, crashSeconds: 0 };
   if (action === "tuck") return { ...skier, heading: 0, speed: maxSpeed + tuckExtraSpeed };
   if (action === "jump") return { ...skier, state: "airborne" };
-  if (action === "crash") return { ...skier, state: "crashed" };
+  if (action === "crash") {
+    // Falls, slides and gets up, then skis for a second.
+    const time = seconds % (crashSeconds + 1);
+    if (time > crashSeconds) return skier;
+    const speed = Math.max(0, maxSpeed * crashSpeedKept - slideBraking * time);
+    return { ...skier, state: "crashed", speed, crashSeconds: crashSeconds - time };
+  }
   // One flip, then a pause.
   const time = seconds % (trickSeconds * 2);
   if (action === "trick") {

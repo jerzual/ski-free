@@ -37,7 +37,7 @@ function ski(skier: Skier, objects: WorldObject[], seconds: number, jumpAt = Inf
 describe("collisions", () => {
   it("crashes on obstacles, then leaves without crashing on the same one", () => {
     const skier = fullSpeed();
-    ski(skier, [at("rock", 5)], 1);
+    ski(skier, [at("rock", 5)], 2);
     expect(skier).toMatchObject({ state: "crashed", speed: 0 });
 
     let crashes = 0;
@@ -51,6 +51,35 @@ describe("collisions", () => {
     }
     expect(crashes).toBe(0);
     expect(skier.y).toBeGreaterThan(10);
+  });
+
+  it("slides to a stop after a crash, slower and slower", () => {
+    const skier = fullSpeed();
+    const rock = { ...at("rock", 5), x: 0.3 };
+    ski(skier, [rock], 0.5);
+    expect(skier.state).toBe("crashed");
+    const speeds = [skier.speed];
+    for (let i = 0; i < 4; i++) {
+      ski(skier, [rock], 0.25);
+      speeds.push(skier.speed);
+    }
+    expect(speeds).toEqual([...speeds].sort((a, b) => b - a));
+    expect(skier.y).toBeGreaterThan(7);
+    // Away from the obstacle.
+    expect(skier.x).toBeLessThan(0);
+  });
+
+  it("slides for less time than the crash lasts, even at top speed", () => {
+    const { maxSpeed, tuckExtraSpeed, crashSpeedKept, slideBraking, crashSeconds } = config.skier;
+    const slide = ((maxSpeed + tuckExtraSpeed) * crashSpeedKept) / slideBraking;
+    expect(slide).toBeLessThan(crashSeconds - 0.3);
+  });
+
+  it("stops sliding on the next obstacle", () => {
+    const skier = fullSpeed();
+    ski(skier, [at("rock", 5), at("largeTree", 7)], 1.2);
+    expect(skier).toMatchObject({ state: "crashed", speed: 0 });
+    expect(skier.y).toBeLessThan(7);
   });
 
   it("does not crash again when waiting on the obstacle", () => {

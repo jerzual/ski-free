@@ -59,7 +59,13 @@ export const config = {
     tuckDegrees: 20,
     /** Higher turns faster: about 63% of the turn is done after 1 / turnRate seconds. */
     turnRate: 9,
-    crashSeconds: 1.5,
+    /** Must be longer than the longest slide. */
+    crashSeconds: 1.9,
+    /** Share of the speed kept when crashing. The skier then slides to a stop. */
+    crashSpeedKept: 0.65,
+    slideBraking: 5.5,
+    /** How much the skier bounces off to the side of what they hit, in radians. */
+    crashDeflection: 0.3,
     invulnerableSeconds: 1,
     gravity: 14,
     jumpVelocity: 4.5,

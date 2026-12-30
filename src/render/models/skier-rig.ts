@@ -10,6 +10,11 @@ const UPRIGHT = 0.8;
 const POSE_RATE = 12;
 /** The skier flips around this height. */
 const FLIP_CENTRE = 1;
+/** Falling and getting up are slower. */
+const CRASH_RATE = 6;
+/** Lean into turns, for each radian per second, and at most. */
+const LEAN = 0.09;
+const MAX_LEAN = 0.35;
 /** Skis take off more slowly than the rest of the body moves, and land at once. */
 const SKI_RATE = 6;
 /** Height of the skis in the boots. */
@@ -25,6 +30,7 @@ const slope = new Quaternion();
 const foot = new Quaternion();
 const lifted = new Quaternion();
 const turnOut = new Quaternion();
+const leaning = new Quaternion();
 const shinInverse = new Quaternion();
 const normal = new Vector3();
 const up = new Vector3();
@@ -47,6 +53,9 @@ export function createSkierRig({ parts }: Model) {
   const hips = parts.body!.position.y;
   const legLength = -parts["shin-left"]!.position.y - parts["boot-left"]!.position.y;
   let pose: ReturnType<typeof skierPose> | null = null;
+  let flip = 0;
+  let lean = 0;
+  let lastHeading: number | null = null;
 
   return {
     root,
@@ -57,13 +66,21 @@ export function createSkierRig({ parts }: Model) {
       standing.position.copy(normal).multiplyScalar(CLEARANCE);
       uprightOrientation(0, upright);
       standing.quaternion.copy(slope).slerp(upright, UPRIGHT).multiply(facing);
+
+      const turned = skier.heading - (lastHeading ?? skier.heading);
+      lastHeading = skier.heading;
+      const turnRate = skier.state === "skiing" && delta > 0 ? turned / delta : 0;
+      const targetLean = Math.min(MAX_LEAN, Math.max(-MAX_LEAN, -turnRate * LEAN));
+      lean += (targetLean - lean) * (1 - Math.exp(-POSE_RATE * delta));
+      standing.quaternion.multiply(leaning.setFromAxisAngle(FORWARD, lean));
+
       slope.multiply(facing);
 
       const target = skierPose(skier);
       pose ??= { ...target };
       for (const key of Object.keys(target) as (keyof typeof target)[]) {
         const isTakingOff = key === "skiLift" && target.skiLift > pose.skiLift;
-        const rate = isTakingOff ? SKI_RATE : POSE_RATE;
+        const rate = skier.state === "crashed" ? CRASH_RATE : isTakingOff ? SKI_RATE : POSE_RATE;
         pose[key] += (target[key] - pose[key]) * (1 - Math.exp(-rate * delta));
       }
 
@@ -102,7 +119,13 @@ export function createSkierRig({ parts }: Model) {
       }
 
       // Flips and falls turn everything together, around the middle of the skier.
-      const angle = flipAngle(skier) - pose.fall;
+      if (skier.state === "airborne") flip = flipAngle(skier);
+      else {
+        // Finishes the turn the short way after a failed trick.
+        if (flip > Math.PI) flip -= Math.PI * 2;
+        flip *= Math.exp(-CRASH_RATE * delta);
+      }
+      const angle = flip - pose.fall;
       const height = skier.state === "airborne" ? FLIP_CENTRE : FLIP_CENTRE * 0.3;
       stance.rotation.x = angle;
       stance.position.set(0, height * (1 - Math.cos(angle)), -FLIP_CENTRE * Math.sin(angle));

@@ -161,7 +161,7 @@ export function createNpcs(rng: Rng) {
           skier.z < config.npcs[npc.kind].height &&
           Math.abs(npc.x - skier.x) < HALF_WIDTH + SKIER_HALF_WIDTH &&
           Math.abs(npc.y - skier.y) < HALF_DEPTH + SKIER_HALF_DEPTH;
-        if (!isTouching || !hitObstacle(skier)) continue;
+        if (!isTouching || !hitObstacle(skier, npc)) continue;
         npc.state = "tumbling";
         npc.tumbleSeconds = config.npcs[npc.kind].tumbleSeconds;
         return;

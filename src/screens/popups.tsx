@@ -59,6 +59,19 @@ function Reasons({ popups, side }: { popups: Popup[]; side: Popup["side"] }) {
   );
 }
 
+/** Over the skier's head after a crash. */
+function Ouch() {
+  const { ouch, hideOuch } = useUiStore();
+  if (ouch === 0) return null;
+  return (
+    <div key={ouch} className="ouch" onAnimationEnd={hideOuch}>
+      <OutlinedText size="medium" color="yellow">
+        Ouch!
+      </OutlinedText>
+    </div>
+  );
+}
+
 export function Popups() {
   const popups = useUiStore((s) => s.popups);
   return (
@@ -66,6 +79,7 @@ export function Popups() {
       {popups.map((popup) => (
         <PlacedPopup key={popup.id} popup={popup} />
       ))}
+      <Ouch />
       <Reasons popups={popups} side="left" />
       <Reasons popups={popups} side="right" />
     </>

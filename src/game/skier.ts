@@ -13,6 +13,10 @@ export interface Skier {
   speed: number;
   /** Time left on the ground after a crash. */
   crashSeconds: number;
+  /** Direction of the slide after a crash, like `heading`. */
+  slideHeading: number;
+  /** Place of the obstacle that caused the last crash, if any. */
+  crashedInto: Place | null;
   /** Time left during which obstacles are ignored. */
   invulnerableSeconds: number;
   /** What caused the current or last flight. */
@@ -21,6 +25,11 @@ export interface Skier {
   trickSeconds: number;
   /** Whether a trick was started during the current or last flight. */
   hasTrick: boolean;
+}
+
+export interface Place {
+  x: number;
+  y: number;
 }
 
 export type LaunchCause = "jump" | "ramp" | "bump";
@@ -39,6 +48,8 @@ export const createSkier = (): Skier => ({
   heading: Math.PI / 2,
   speed: 0,
   crashSeconds: 0,
+  slideHeading: 0,
+  crashedInto: null,
   invulnerableSeconds: 0,
   launchedBy: "jump",
   trickSeconds: 0,
@@ -53,12 +64,41 @@ export function launch(skier: Skier, cause: LaunchCause, verticalSpeed: number):
   skier.verticalSpeed = verticalSpeed;
 }
 
-export function crash(skier: Skier): void {
+/** The skier falls, and slides on past the obstacle. */
+export function crash(skier: Skier, obstacle: Place | null = null): void {
+  const { crashSeconds, crashSpeedKept, crashDeflection } = config.skier;
   skier.state = "crashed";
-  skier.crashSeconds = config.skier.crashSeconds;
+  skier.crashSeconds = crashSeconds;
+  skier.speed *= crashSpeedKept;
+  skier.verticalSpeed = Math.min(0, skier.verticalSpeed);
+  skier.crashedInto = obstacle && { x: obstacle.x, y: obstacle.y };
+  const side = obstacle ? Math.sign(skier.x - obstacle.x) : 0;
+  // Always mostly downhill.
+  skier.slideHeading = skier.heading * 0.6 + side * crashDeflection;
+}
+
+function stepCrash(skier: Skier, dt: number): void {
+  const { gravity, slideBraking, invulnerableSeconds } = config.skier;
+  if (skier.z > 0) {
+    skier.verticalSpeed -= gravity * dt;
+    skier.z = Math.max(0, skier.z + skier.verticalSpeed * dt);
+  }
+  skier.speed = Math.max(0, skier.speed - slideBraking * dt);
+  move(skier, skier.slideHeading, dt);
+
+  skier.crashSeconds -= dt;
+  if (skier.crashSeconds > 0) return;
+  skier.state = "skiing";
+  skier.crashSeconds = 0;
   skier.speed = 0;
   skier.z = 0;
   skier.verticalSpeed = 0;
+  skier.invulnerableSeconds = invulnerableSeconds;
+}
+
+function move(skier: Skier, heading: number, dt: number): void {
+  skier.x += Math.sin(heading) * skier.speed * dt;
+  skier.y += Math.cos(heading) * skier.speed * dt;
 }
 
 /** Full speed is straight down, where the skier can also go into a tuck. */
@@ -74,11 +114,7 @@ export function stepSkier(skier: Skier, input: SkierInput, dt: number): void {
 
   if (skier.state === "eaten") return;
   if (skier.state === "crashed") {
-    skier.crashSeconds -= dt;
-    if (skier.crashSeconds > 0) return;
-    skier.state = "skiing";
-    skier.crashSeconds = 0;
-    skier.invulnerableSeconds = config.skier.invulnerableSeconds;
+    stepCrash(skier, dt);
     return;
   }
 
@@ -102,6 +138,7 @@ export function stepSkier(skier: Skier, input: SkierInput, dt: number): void {
     skier.trickSeconds = Math.max(0, skier.trickSeconds - dt);
     if (skier.z <= 0) {
       if (skier.trickSeconds > 0) {
+        skier.z = 0;
         crash(skier);
         return;
       }
@@ -118,6 +155,5 @@ export function stepSkier(skier: Skier, input: SkierInput, dt: number): void {
         : Math.max(targetSpeed, skier.speed - braking * dt);
   }
 
-  skier.x += Math.sin(skier.heading) * skier.speed * dt;
-  skier.y += Math.cos(skier.heading) * skier.speed * dt;
+  move(skier, skier.heading, dt);
 }

@@ -20,7 +20,10 @@ export interface SkierPose {
   fall: number;
 }
 
-export type PoseInput = Pick<Skier, "state" | "heading" | "speed" | "trickSeconds">;
+export type PoseInput = Pick<
+  Skier,
+  "state" | "heading" | "speed" | "trickSeconds" | "crashSeconds"
+>;
 
 const glide: SkierPose = {
   body: 0.25,
@@ -33,7 +36,7 @@ const glide: SkierPose = {
   crouch: 0.04,
   fall: 0,
 };
-/** Straight down, to gain speed. */
+/** Straight down, while gaining speed and at top speed. */
 const tuck: SkierPose = {
   ...glide,
   body: 0.9,
@@ -61,7 +64,8 @@ const trick: SkierPose = {
   skiLift: 1,
   crouch: 0.26,
 };
-const crash: SkierPose = {
+/** On the back, skis up. */
+const slide: SkierPose = {
   ...glide,
   body: 0.5,
   armForward: 0,
@@ -70,6 +74,16 @@ const crash: SkierPose = {
   legOut: 0.5,
   skiLift: 1,
   fall: 1.1,
+};
+/** In the snow, once stopped. */
+const sit: SkierPose = {
+  ...slide,
+  body: 0.75,
+  armForward: -0.5,
+  armOut: 0.7,
+  elbow: 0.2,
+  legOut: 0.35,
+  fall: 0.85,
 };
 
 function mix(from: SkierPose, to: SkierPose, amount: number): SkierPose {
@@ -82,15 +96,32 @@ function mix(from: SkierPose, to: SkierPose, amount: number): SkierPose {
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
+/** Speed at which the skier is fully in a tuck, or in the middle of a slide. */
+const FULL_POSE_SPEED = 3;
+/** Time taken to get up at the end of a crash. */
+const GET_UP_SECONDS = 0.45;
+
+function crashPose({ speed, crashSeconds }: PoseInput): SkierPose {
+  if (crashSeconds < GET_UP_SECONDS) return glide;
+  // Arms wave during the slide, then the skier sits still.
+  const pose = mix(sit, slide, clamp(speed / FULL_POSE_SPEED));
+  pose.armOut += Math.sin(crashSeconds * 16) * 0.06 * speed;
+  return pose;
+}
+
 /** The pose to reach. The model gets there smoothly. */
-export function skierPose({ state, heading, speed, trickSeconds }: PoseInput): SkierPose {
-  if (state === "crashed" || state === "eaten") return crash;
+export function skierPose(skier: PoseInput): SkierPose {
+  const { state, heading, speed, trickSeconds } = skier;
+  if (state === "crashed" || state === "eaten") return crashPose(skier);
   if (state === "airborne") return trickSeconds > 0 ? trick : jump;
 
-  const { maxSpeed, tuckExtraSpeed } = config.skier;
-  const sideways = clamp((Math.abs(heading) - 0.8) / 0.6);
+  const angle = Math.abs(heading);
+  const sideways = clamp((angle - 0.8) / 0.6);
   if (sideways > 0) return mix(glide, brake, sideways);
-  return mix(glide, tuck, clamp((speed - maxSpeed) / tuckExtraSpeed));
+  // Same angle as the extra speed in the game, and complete halfway.
+  const tuckAngle = (config.skier.tuckDegrees * Math.PI) / 180;
+  const straight = clamp(2 - (2 * angle) / tuckAngle);
+  return mix(glide, tuck, straight * clamp(speed / FULL_POSE_SPEED));
 }
 
 /** Angle of the flip, from 0 to a full turn. */
