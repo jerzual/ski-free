@@ -179,4 +179,14 @@ export const config = {
     /** During the meal, once the skier is swallowed. */
     burpSeconds: 3.7,
   },
+  audio: {
+    /** Notes are scheduled this long in advance, so that a slow frame can't delay them. */
+    lookaheadSeconds: 0.2,
+    timerSeconds: 0.025,
+    /** Extra notes are dropped. */
+    maxVoices: 48,
+    levels: { global: 0.8, drums: 1.1, bass: 0.26, pad: 0.06, echo: 0.35, reverb: 0.5 },
+    /** How far each kick pushes the bass and the pads down, and how fast they come back. */
+    pumping: { depth: 0.45, recoverySeconds: 0.09 },
+  },
 } as const;

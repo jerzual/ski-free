@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAudioStore } from "../audio/store";
 import type { InputDevice } from "../game/input/steering";
 import { randomSeed } from "../game/seed";
 import { useGameStore } from "../game/store";
@@ -32,6 +33,13 @@ function Controls() {
   return <ControlHints hints={HINTS[useUiStore((s) => s.inputDevice)]} />;
 }
 
+/** Browsers may not accept a gamepad button as a permission to play sound. */
+function SoundHint() {
+  const usesGamepad = useUiStore((s) => s.inputDevice === "gamepad");
+  const isUnlocked = useAudioStore((s) => s.isUnlocked);
+  return usesGamepad && !isUnlocked && <p>Click once for sound.</p>;
+}
+
 export function TitleMenu() {
   const { seed, bestScore, hasMetYeti, start } = useGameStore();
   const [newSeed, setNewSeed] = useState(seed);
@@ -62,6 +70,7 @@ export function TitleMenu() {
           {hasMetYeti && " Bore the yeti, and it will come for you."}
         </p>
         <Controls />
+        <SoundHint />
         {bestScore > 0 && (
           <Burst color="turquoise" className="menu-sticker menu-best">
             Best

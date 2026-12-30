@@ -1,0 +1,72 @@
+import { type Note, type Section, STEPS_PER_BAR, type Track } from "./track";
+
+const STEPS_PER_BEAT = STEPS_PER_BAR / 4;
+
+export interface SequencerOptions {
+  lookaheadSeconds: number;
+  /** Plays a note at an exact time, slightly in the future. */
+  play(note: Note, time: number, stepSeconds: number): void;
+}
+
+/**
+ * Turns steps into seconds, and hands over the notes shortly before they are due. `tick` must be
+ * called more often than the lookahead. After a longer freeze, the music resumes where it was,
+ * rather than playing everything it missed at once.
+ */
+export function createSequencer(track: Track, startTime: number, options: SequencerOptions) {
+  const stepSeconds = 60 / track.tempo / STEPS_PER_BEAT;
+  /** When step 0 was played, or would have been without freezes. */
+  let origin = startTime;
+  let step = 0;
+  let sectionIndex = 0;
+  let sectionStart = 0;
+  let stalls = 0;
+  let section: Section;
+  let notesByStep: Map<number, Note[]>;
+
+  const load = () => {
+    section = track.section(sectionIndex);
+    notesByStep = new Map();
+    for (const note of section.notes) {
+      const notes = notesByStep.get(note.step);
+      if (notes) notes.push(note);
+      else notesByStep.set(note.step, [note]);
+    }
+  };
+  load();
+
+  const timeOf = (n: number) => origin + (n % 2 ? n - 1 + 2 * track.swing : n) * stepSeconds;
+
+  return {
+    /** Number of times the music had to wait: each one can be heard. */
+    get stalls() {
+      return stalls;
+    },
+    /** Section and step heard at a given time, for display. */
+    positionAt(time: number): { section: number; step: number } {
+      let index = sectionIndex;
+      let position = Math.max(0, Math.floor((time - origin) / stepSeconds)) - sectionStart;
+      while (position < 0 && index > 0) position += track.section(--index).steps;
+      return { section: index, step: Math.max(0, position) };
+    },
+    tick(now: number): void {
+      if (timeOf(step) < now) {
+        origin += now - timeOf(step);
+        stalls++;
+      }
+      while (timeOf(step) < now + options.lookaheadSeconds) {
+        for (const note of notesByStep.get(step - sectionStart) ?? []) {
+          options.play(note, timeOf(step), stepSeconds);
+        }
+        step++;
+        if (step - sectionStart >= section.steps) {
+          sectionStart = step;
+          sectionIndex++;
+          load();
+        }
+      }
+    },
+  };
+}
+
+export type Sequencer = ReturnType<typeof createSequencer>;
