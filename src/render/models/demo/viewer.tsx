@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, use, useEffect, useLayoutEffect, useRef } from "react";
 import { Color, DoubleSide, Group, type Object3D } from "three/webgpu";
 import { config } from "../../../game/config";
+import type { NpcKind } from "../../../game/npcs";
 import { Lights } from "../../lights";
 import { palette } from "../../palette";
 import { CAMERA_ELEVATION, SLOPE } from "../../projection";
@@ -11,6 +12,7 @@ import { createToonMaterial } from "../../toon-material";
 import { loadModel } from "../load-model";
 import { addOutline } from "../model-material";
 import { holdSkier, placeHat } from "../meal";
+import { loadNpcRig, type NpcRig } from "../npc-rig";
 import type { PoseInput } from "../skier-pose";
 import { createSkierRig } from "../skier-rig";
 import { heldAt } from "../yeti-pose";
@@ -18,6 +20,7 @@ import { createYetiRig } from "../yeti-rig";
 
 export type SkierAction = "ski" | "tuck" | "jump" | "trick" | "crash";
 export type YetiAction = "run" | "eat";
+export type NpcAction = "move" | "react";
 
 export interface ViewerProps {
   model: string;
@@ -25,6 +28,9 @@ export interface ViewerProps {
   angle: number;
   action: SkierAction;
   yetiAction: YetiAction;
+  npcAction: NpcAction;
+  /** Colour of the clothes, from 0 to 1. */
+  look: number;
   hasOutline: boolean;
   hasSnow: boolean;
   /** Distance of the camera, in units. */
@@ -144,6 +150,38 @@ function YetiAndSkier({ angle, yetiAction, hasOutline }: ViewerProps) {
   );
 }
 
+const npcs = new Map<NpcKind, Promise<NpcRig>>();
+function loadNpc(kind: NpcKind) {
+  const loading = npcs.get(kind) ?? loadNpcRig(kind);
+  npcs.set(kind, loading);
+  return loading;
+}
+
+export const isNpc = (model: string): model is NpcKind =>
+  model === "beginner" || model === "snowboarder" || model === "dog";
+
+function OtherCharacter({
+  kind,
+  angle,
+  npcAction,
+  look,
+  hasOutline,
+}: ViewerProps & { kind: NpcKind }) {
+  const rig = use(loadNpc(kind));
+  useEffect(() => rig.setLook(look), [rig, look]);
+  useFrame(({ clock }, delta) => {
+    // They react for a moment, then go on for a second.
+    const { tumbleSeconds } = config.npcs[kind];
+    const left = tumbleSeconds - (clock.elapsedTime % (tumbleSeconds + 1));
+    const isReacting = npcAction === "react" && left > 0;
+    const state = isReacting ? "tumbling" : "riding";
+    const npc = { state, heading: angle, tumbleSeconds: left, isBarking: isReacting } as const;
+    rig.update(npc, clock.elapsedTime, delta);
+    showOutline(rig.root, hasOutline);
+  });
+  return <Show object={rig.root} />;
+}
+
 function placeOnGround(object: Object3D) {
   object.position.set(0, 0, 0);
   object.rotation.set(0, 0, 0);
@@ -188,7 +226,8 @@ export function Viewer(props: ViewerProps) {
       <Suspense fallback={null}>
         {props.model === "skier" && <Skier {...props} />}
         {props.model === "yeti" && <YetiAndSkier {...props} />}
-        {props.model !== "skier" && props.model !== "yeti" && (
+        {isNpc(props.model) && <OtherCharacter key={props.model} {...props} kind={props.model} />}
+        {props.model !== "skier" && props.model !== "yeti" && !isNpc(props.model) && (
           <Scenery key={props.model} {...props} />
         )}
       </Suspense>

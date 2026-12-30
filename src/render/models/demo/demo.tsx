@@ -3,8 +3,9 @@ import { config } from "../../../game/config";
 import { Button, Card } from "../../../ui";
 import { modelNames } from "../load-model";
 import { isOutlined } from "../model-material";
+import { palette } from "../../palette";
 import "./demo.css";
-import { type SkierAction, Viewer, type YetiAction } from "./viewer";
+import { isNpc, type NpcAction, type SkierAction, Viewer, type YetiAction } from "./viewer";
 
 /** `tree-small-2` is a variant of `tree-small`. */
 const families = new Map<string, string[]>();
@@ -15,6 +16,9 @@ for (const name of modelNames) {
 
 const ACTIONS: SkierAction[] = ["ski", "tuck", "jump", "trick", "crash"];
 const YETI_ACTIONS: YetiAction[] = ["run", "eat"];
+const NPC_ACTIONS: NpcAction[] = ["move", "react"];
+const { outfits } = palette;
+const OUTFIT_NUMBERS = outfits.map((_, i) => `${i + 1}`);
 const CLOSE = 11;
 const { cameraDistance } = config.framing;
 
@@ -77,6 +81,8 @@ export function Demo() {
   const [degrees, setDegrees] = useState(0);
   const [action, setAction] = useState<SkierAction>("ski");
   const [yetiAction, setYetiAction] = useState<YetiAction>("run");
+  const [npcAction, setNpcAction] = useState<NpcAction>("move");
+  const [outfit, setOutfit] = useState("1");
   const [hasOutline, setOutline] = useState(true);
   const [hasSnow, setSnow] = useState(true);
   const [distance, setDistance] = useState(CLOSE);
@@ -92,6 +98,8 @@ export function Demo() {
         angle={(degrees * Math.PI) / 180}
         action={action}
         yetiAction={yetiAction}
+        npcAction={npcAction}
+        look={(Number(outfit) - 0.5) / outfits.length}
         hasOutline={hasOutline}
         hasSnow={hasSnow}
         distance={distance}
@@ -132,6 +140,17 @@ export function Demo() {
             value={yetiAction}
             onChange={setYetiAction}
           />
+        )}
+        {isNpc(family) && (
+          <Choice<NpcAction>
+            label="Action"
+            values={NPC_ACTIONS}
+            value={npcAction}
+            onChange={setNpcAction}
+          />
+        )}
+        {(family === "beginner" || family === "snowboarder") && (
+          <Choice label="Colour" values={OUTFIT_NUMBERS} value={outfit} onChange={setOutfit} />
         )}
         <label>
           Orientation: {degrees}°

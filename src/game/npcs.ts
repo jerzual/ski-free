@@ -23,6 +23,8 @@ export interface Npc {
   /** Time left before picking another direction. */
   turnSeconds: number;
   tumbleSeconds: number;
+  /** From 0 to 1: decides on the colour of their clothes. */
+  look: number;
 }
 
 const kinds: readonly NpcKind[] = ["beginner", "snowboarder", "dog"];
@@ -128,6 +130,7 @@ export function createNpcs(rng: Rng) {
       targetHeading: 0,
       turnSeconds: 0,
       tumbleSeconds: 0,
+      look: rng.next(),
     });
   }
 

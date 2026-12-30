@@ -12,6 +12,11 @@ export interface SkierPose {
   elbow: number;
   /** Legs apart. */
   legOut: number;
+  /** Tips of the skis turned inwards. */
+  plough: number;
+  /** Torso, and head on top of it, turned to the left of the character. */
+  twist: number;
+  look: number;
   /** Skis: 0 lies flat on the slope, 1 follows the legs. */
   skiLift: number;
   /** Lowers the body by bending the knees, in units. */
@@ -28,13 +33,16 @@ export type PoseInput = Pick<
   eatenSeconds?: number;
 };
 
-const glide: SkierPose = {
+export const glide: SkierPose = {
   body: 0.25,
   head: -0.35,
   armForward: 0.2,
   armOut: 0.35,
   elbow: 0.9,
   legOut: 0.06,
+  plough: 0,
+  twist: 0,
+  look: 0,
   skiLift: 0,
   crouch: 0.04,
   fall: 0,
@@ -79,7 +87,7 @@ const slide: SkierPose = {
   fall: 1.1,
 };
 /** In the snow, once stopped. */
-const sit: SkierPose = {
+export const sit: SkierPose = {
   ...slide,
   body: 0.75,
   armForward: -0.5,

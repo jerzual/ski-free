@@ -16,6 +16,8 @@ function objectNames(model: string): string[] {
   return nodes.map(({ name }: { name: string }) => name).sort();
 }
 
+const characters = ["skier", "yeti", "beginner", "snowboarder", "dog"];
+
 it("exports the parts that the game moves", () => {
   const pairs = ["arm", "forearm", "pole", "leg", "shin", "boot", "ski"].flatMap((part) => [
     `${part}-left`,
@@ -35,8 +37,21 @@ it("exports the parts of the yeti", () => {
   expect(objectNames("yeti")).toEqual(["yeti", ...names].sort());
 });
 
+it("exports the parts of the others", () => {
+  const sides = (parts: string[]) => parts.flatMap((part) => [`${part}-left`, `${part}-right`]);
+  const limbs = sides(["arm", "forearm", "leg", "shin", "boot"]);
+  const parts = {
+    beginner: ["body", "head", "face", "hat", ...limbs, ...sides(["pole", "ski"])],
+    snowboarder: ["body", "head", "face", "board", ...limbs],
+    dog: ["body", "head", "face", "jaw", "tail", ...sides(["leg-front", "leg-back"])],
+  };
+  for (const [name, names] of Object.entries(parts)) {
+    expect(objectNames(name)).toEqual([name, ...names.map((part) => `${name}-${part}`)].sort());
+  }
+});
+
 it("exports the scenery as single objects", () => {
-  for (const name of modelNames.filter((name) => name !== "skier" && name !== "yeti")) {
+  for (const name of modelNames.filter((name) => !characters.includes(name))) {
     expect(objectNames(name)).toEqual([name]);
   }
 });

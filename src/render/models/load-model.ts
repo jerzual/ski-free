@@ -2,6 +2,8 @@ import { type GLTF, GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
   type BufferGeometry,
+  Color,
+  type ColorRepresentation,
   Float32BufferAttribute,
   Group,
   Mesh,
@@ -36,15 +38,45 @@ function bakeColour({ geometry, material }: Mesh): BufferGeometry {
   return baked;
 }
 
+/** Name of the material whose colour can be changed. */
+const MAIN_MATERIAL = "main";
+
+function mergePieces(pieces: Mesh[]): Mesh {
+  const baked = pieces.map(bakeColour);
+  const mesh = new Mesh(mergeGeometries(baked), modelMaterial);
+  // Remembers which corners have the main colour.
+  const mainRanges: [start: number, end: number][] = [];
+  let start = 0;
+  baked.forEach((geometry, i) => {
+    const end = start + geometry.getAttribute("position").count;
+    if ((pieces[i]!.material as MeshStandardMaterial).name === MAIN_MATERIAL) {
+      mainRanges.push([start, end]);
+    }
+    start = end;
+  });
+  mesh.userData.mainRanges = mainRanges;
+  return mesh;
+}
+
+/** Changes the main colour of a model. */
+export function setMainColour({ parts }: Model, colour: ColorRepresentation): void {
+  const { r, g, b } = new Color(colour);
+  for (const part of Object.values(parts)) {
+    if (!(part instanceof Mesh)) continue;
+    const colours = part.geometry.getAttribute("color");
+    for (const [start, end] of part.userData.mainRanges) {
+      for (let i = start; i < end; i++) colours.setXYZ(i, r, g, b);
+      colours.needsUpdate = true;
+    }
+  }
+}
+
 /** Rebuilds a Blender object and its children, with one mesh per object. */
 function convert(gltf: GLTF, model: string, source: Object3D, parts: Model["parts"]): Object3D {
   // An object with several materials is loaded as one mesh per material, next to its children.
   const isPiece = (child: Object3D) => gltf.parser.associations.get(child)?.nodes === undefined;
   const pieces = source instanceof Mesh ? [source] : source.children.filter(isPiece);
-  const part =
-    pieces.length > 0
-      ? new Mesh(mergeGeometries((pieces as Mesh[]).map(bakeColour)), modelMaterial)
-      : new Group();
+  const part = pieces.length > 0 ? mergePieces(pieces as Mesh[]) : new Group();
   // Names are unique in Blender: `yeti-head` is the `head` of the yeti.
   part.name = source.name.replace(new RegExp(`^${model}-`), "");
   part.position.copy(source.position);

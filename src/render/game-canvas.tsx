@@ -1,10 +1,10 @@
 import { Canvas } from "@react-three/fiber";
 import { config } from "../game/config";
 import { Lights } from "./lights";
+import { NpcModels } from "./models/npc-models";
 import { SkierModel } from "./models/skier-model";
 import { YetiModel } from "./models/yeti-model";
 import { Mountain } from "./mountain";
-import { NpcSprites } from "./npc-sprites";
 import { CAMERA_POSITION } from "./projection";
 import { createRenderer } from "./renderer";
 import { Scenery } from "./scenery";
@@ -24,7 +24,7 @@ export function GameCanvas() {
       <Mountain />
       <SkiTracks />
       <WorldObjects />
-      <NpcSprites />
+      <NpcModels />
       <SkierModel />
       <YetiModel />
       {hasStats && <Stats />}

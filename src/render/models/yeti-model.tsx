@@ -5,7 +5,7 @@ import { session } from "../../game/session";
 import { loadModel } from "./load-model";
 import { placeHat } from "./meal";
 import { addOutline } from "./model-material";
-import { placeModel } from "./place-model";
+import { standModel } from "./place-model";
 import { placeShadow, Shadow } from "./shadow";
 import { createYetiRig } from "./yeti-rig";
 
@@ -44,7 +44,7 @@ export function YetiModel() {
     const { x, y } = place.current;
 
     rig.update(yeti, isEating ? 0 : Math.atan2(-dx, Math.max(3, -dy)) * 0.8, delta);
-    placeModel(rig.root, x, y);
+    standModel(rig.root, x, y);
     if (shadow.current) placeShadow(shadow.current, x, y, 0, 1.1);
   });
 

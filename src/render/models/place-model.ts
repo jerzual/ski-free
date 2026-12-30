@@ -1,6 +1,6 @@
 import { Matrix4, Quaternion, Vector3 } from "three/webgpu";
 import { placeSprite } from "../place-sprite";
-import { SLOPE } from "../projection";
+import { project, SLOPE } from "../projection";
 
 const UP = new Vector3(0, 1, 0);
 const right = new Vector3();
@@ -21,6 +21,7 @@ export function uprightOrientation(turn: number, target: Quaternion): Quaternion
   return target.setFromAxisAngle(UP, turn);
 }
 
+const point = { x: 0, y: 0, z: 0, turn: 0 };
 const unit = { width: 1, height: 1 };
 
 /**
@@ -37,4 +38,10 @@ export function placeModel(
   // Sprites are flat, and tilted towards the camera.
   object.scale.setScalar(object.scale.x);
   object.rotation.set(0, 0, 0);
+}
+
+/** Like `placeModel`, and turns the model to face away from the mountain. */
+export function standModel(...[object, dx, dy, lift]: Parameters<typeof placeModel>): void {
+  placeModel(object, dx, dy, lift);
+  object.rotation.y = project(dx, dy, point).turn;
 }

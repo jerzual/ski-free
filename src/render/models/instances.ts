@@ -1,14 +1,12 @@
 import { DynamicDrawUsage, Group, InstancedMesh, Object3D } from "three/webgpu";
-import { project } from "../projection";
 import { loadGeometry } from "./load-model";
 import { createOutline, isOutlined, modelMaterial, outlineMaterial } from "./model-material";
-import { placeModel } from "./place-model";
+import { standModel } from "./place-model";
 
 /** More than the number of objects of one kind around the skier. */
 const CAPACITY = 160;
 
 const placeholder = new Object3D();
-const point = { x: 0, y: 0, z: 0, turn: 0 };
 
 /** Draws all the copies of a model at once. They are cleared and added again in every frame. */
 async function createInstances(name: string) {
@@ -33,9 +31,9 @@ async function createInstances(name: string) {
     },
     /** Stands a copy on the slope. `angle` turns it around itself. */
     add(dx: number, dy: number, angle: number) {
-      placeModel(placeholder, dx, dy);
+      standModel(placeholder, dx, dy);
       if (!placeholder.visible || mesh.count === CAPACITY) return;
-      placeholder.rotation.y = project(dx, dy, point).turn + angle;
+      placeholder.rotation.y += angle;
       placeholder.updateMatrix();
       mesh.setMatrixAt(mesh.count, placeholder.matrix);
       for (const each of meshes) each.count++;

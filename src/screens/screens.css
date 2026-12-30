@@ -109,6 +109,21 @@
   }
 }
 
+/* As often as the dog opens its mouth. */
+.woof {
+  position: absolute;
+  animation: woof 0.4s ease-out infinite;
+}
+
+@keyframes woof {
+  from {
+    transform: translate(-50%, -100%) rotate(6deg) scale(1.15);
+  }
+  to {
+    transform: translate(-50%, -100%) rotate(6deg) scale(0.95);
+  }
+}
+
 .escaped {
   margin: 0;
   animation: escaped 2.5s ease-in forwards;

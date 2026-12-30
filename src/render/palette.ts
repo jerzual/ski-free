@@ -20,4 +20,7 @@ export const palette = {
     { lit: "#a2b0d2", shaded: "#8b9ac2", snowLit: "#e9edf8", snowShaded: "#c0cae6" },
     { lit: "#7f98b0", shaded: "#6b839f", snowLit: "#d7e1ee", snowShaded: "#aebdd4" },
   ],
+
+  /** Clothes of the other people on the slope: the main colours of the UI, from `theme.css`. */
+  outfits: ["#ff4fa3", "#1fd6c8", "#ffdc1f", "#7b3ff2", "#d81e3a"],
 } as const;

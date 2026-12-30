@@ -2,7 +2,7 @@ import { Group, Quaternion, Vector3 } from "three/webgpu";
 import type { Model } from "./load-model";
 import { addOutline } from "./model-material";
 import { slopeOrientation, uprightOrientation } from "./place-model";
-import { flipAngle, kneeAngle, type PoseInput, skierPose } from "./skier-pose";
+import { flipAngle, kneeAngle, type PoseInput, skierPose, type SkierPose } from "./skier-pose";
 import { bitesAt } from "./yeti-pose";
 
 /** 0 stands straight out of the slope, 1 is vertical. */
@@ -45,17 +45,22 @@ const EDIBLE = [
   /^(boot|ski)-/,
 ] as const;
 
-/** Assembles the parts of a skier, and moves them to follow the state of the game. */
+/**
+ * Assembles the parts of a skier, and moves them to follow the state of the game. Also works for
+ * beginners, and for snowboarders: both of their feet are on one board.
+ */
 export function createSkierRig({ parts }: Model) {
   const root = new Group();
   const standing = new Group();
   const stance = new Group().add(standing);
   standing.add(parts.body!, parts["leg-left"]!, parts["leg-right"]!);
   for (const side of ["left", "right"]) {
-    const ski = parts[`ski-${side}`]!;
-    ski.position.set(0, SKI_HEIGHT, 0);
-    parts[`boot-${side}`]!.add(ski);
+    const ski = parts[`ski-${side}`];
+    ski?.position.set(0, SKI_HEIGHT, 0);
+    if (ski) parts[`boot-${side}`]!.add(ski);
   }
+  const { board } = parts;
+  if (board) stance.add(board);
   root.add(stance);
   addOutline(root);
 
@@ -83,7 +88,7 @@ export function createSkierRig({ parts }: Model) {
 
   return {
     root,
-    update(skier: PoseInput, delta: number) {
+    update(skier: PoseInput, delta: number, target: SkierPose = skierPose(skier)) {
       showLeftovers(skier.state === "eaten" ? bitesAt(skier.eatenSeconds ?? 0) : 0);
       facing.setFromAxisAngle(UP, skier.heading);
       slopeOrientation(0, slope);
@@ -101,7 +106,6 @@ export function createSkierRig({ parts }: Model) {
 
       slope.multiply(facing);
 
-      const target = skierPose(skier);
       pose ??= { ...target };
       for (const key of Object.keys(target) as (keyof typeof target)[]) {
         const isTakingOff = key === "skiLift" && target.skiLift > pose.skiLift;
@@ -116,9 +120,9 @@ export function createSkierRig({ parts }: Model) {
       const step = ((1 - pose.skiLift) * footOffset * side.dot(normal)) / up.dot(normal);
       const drop = pose.crouch + Math.abs(step);
 
-      parts.body!.rotation.x = pose.body;
+      parts.body!.rotation.set(pose.body, pose.twist, 0);
       parts.body!.position.y = hips - drop;
-      parts.head!.rotation.x = pose.head;
+      parts.head!.rotation.set(pose.head, pose.look, 0);
       for (const [name, sign] of [
         ["left", 1],
         ["right", -1],
@@ -126,7 +130,7 @@ export function createSkierRig({ parts }: Model) {
         parts[`arm-${name}`]!.rotation.set(-pose.armForward, 0, sign * pose.armOut);
         parts[`forearm-${name}`]!.rotation.x = -pose.elbow;
         // Poles stay behind the hands, pointing at the snow.
-        parts[`pole-${name}`]!.rotation.set(pose.armForward + pose.elbow + 0.4, 0, sign * 0.35);
+        parts[`pole-${name}`]?.rotation.set(pose.armForward + pose.elbow + 0.4, 0, sign * 0.35);
         const leg = parts[`leg-${name}`]!;
         const knee = kneeAngle(drop - sign * step, legLength);
         leg.rotation.set(-knee, 0, sign * pose.legOut);
@@ -137,10 +141,16 @@ export function createSkierRig({ parts }: Model) {
         const splay = sign * pose.legOut;
         lifted.copy(standing.quaternion).multiply(turnOut.setFromAxisAngle(FORWARD, splay));
         lifted.multiply(turnOut.setFromAxisAngle(UP, splay * 0.6));
-        foot.copy(slope).slerp(lifted, pose.skiLift);
+        foot.copy(slope).multiply(turnOut.setFromAxisAngle(UP, -sign * pose.plough));
+        foot.slerp(lifted, pose.skiLift);
         shinInverse.copy(standing.quaternion).multiply(leg.quaternion).multiply(shin.quaternion);
         parts[`boot-${name}`]!.quaternion.copy(shinInverse.invert()).multiply(foot);
         leg.position.y = hips - drop;
+      }
+
+      if (board) {
+        board.position.copy(standing.position);
+        board.quaternion.copy(slope).slerp(standing.quaternion, pose.skiLift);
       }
 
       // Flips and falls turn everything together, around the middle of the skier.
