@@ -11,6 +11,7 @@ import {
   OutlinedText,
   ScorePanel,
   ScorePopup,
+  Slider,
   TextField,
   YetiFace,
   YetiMeter,
@@ -87,6 +88,7 @@ function HudDemo({ hunger, multiplier }: { hunger: number; multiplier: number })
 }
 
 export function Demo() {
+  const [volume, setVolume] = useState(70);
   const [hunger, setHunger] = useState(0.5);
   const [multiplier, setMultiplier] = useState(3);
   return (
@@ -149,6 +151,7 @@ export function Demo() {
         <div className="demo-cards">
           <Card>
             <TextField label="Mountain seed" defaultValue="yeti" hint="Same seed, same slope." />
+            <Slider label="Music" value={volume} onChange={setVolume} />
           </Card>
           <Card color="yellow" pattern="stripes">
             <ControlHints hints={MOUSE} />

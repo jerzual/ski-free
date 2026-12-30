@@ -1,9 +1,20 @@
 import { config } from "../config";
 import type { Pad } from "./steering";
 
+/** Buttons of the D-pad, and what they do: change control, or adjust the current one. */
+const DIRECTIONS = {
+  up: { button: 12, move: -1, adjust: 0 },
+  down: { button: 13, move: 1, adjust: 0 },
+  left: { button: 14, move: 0, adjust: -1 },
+  right: { button: 15, move: 0, adjust: 1 },
+} as const;
+const DIRECTION_NAMES = Object.keys(DIRECTIONS) as Direction[];
+
+type Direction = keyof typeof DIRECTIONS;
+
 export interface MenuInput {
-  /** Direction currently held: -1 up, 1 down, 0 none. */
-  direction: number;
+  /** Direction currently held. */
+  direction: Direction | null;
   /** Seconds before a held direction moves again. */
   repeatSeconds: number;
   /** A direction held since before the menu opened, to steer, is ignored until released. */
@@ -12,7 +23,7 @@ export interface MenuInput {
 }
 
 export const createMenuInput = (): MenuInput => ({
-  direction: 0,
+  direction: null,
   repeatSeconds: 0,
   isBlocked: false,
   backHeld: false,
@@ -20,18 +31,18 @@ export const createMenuInput = (): MenuInput => ({
 
 /** B on Xbox pads, circle on PlayStation pads. */
 const BACK_BUTTON = 1;
-const UP_BUTTON = 12;
-const DOWN_BUTTON = 13;
 
-function readDirection(gamepads: readonly (Pad | null)[]): number {
+function readDirection(gamepads: readonly (Pad | null)[]): Direction | null {
   for (const pad of gamepads) {
     if (!pad?.connected) continue;
-    if (pad.buttons[UP_BUTTON]?.pressed) return -1;
-    if (pad.buttons[DOWN_BUTTON]?.pressed) return 1;
-    const y = pad.axes[1] ?? 0;
-    if (Math.abs(y) >= config.input.menuStickThreshold) return Math.sign(y);
+    const held = DIRECTION_NAMES.find((name) => pad.buttons[DIRECTIONS[name].button]?.pressed);
+    if (held) return held;
+    const [x = 0, y = 0] = pad.axes;
+    if (Math.max(Math.abs(x), Math.abs(y)) < config.input.menuStickThreshold) continue;
+    if (Math.abs(x) > Math.abs(y)) return x < 0 ? "left" : "right";
+    return y < 0 ? "up" : "down";
   }
-  return 0;
+  return null;
 }
 
 /** Reads the D-pad, left stick and back button. Call it every frame, even when no menu is open. */
@@ -40,7 +51,7 @@ export function readMenuInput(
   gamepads: readonly (Pad | null)[],
   dt: number,
   isMenuOpen: boolean,
-): { move: number; back: boolean } {
+): { move: number; adjust: number; back: boolean } {
   const { menuRepeatDelaySeconds, menuRepeatSeconds } = config.input;
 
   const backHeld = gamepads.some((pad) => pad?.connected && pad.buttons[BACK_BUTTON]?.pressed);
@@ -50,13 +61,15 @@ export function readMenuInput(
   const direction = readDirection(gamepads);
   const isNew = direction !== input.direction;
   input.direction = direction;
-  if (!isMenuOpen) input.isBlocked = direction !== 0;
+  if (!isMenuOpen) input.isBlocked = direction !== null;
   else if (isNew) input.isBlocked = false;
-  if (direction === 0 || input.isBlocked) return { move: 0, back };
+  const idle = { move: 0, adjust: 0, back };
+  if (direction === null || input.isBlocked) return idle;
+  const { move, adjust } = DIRECTIONS[direction];
 
   input.repeatSeconds = isNew ? menuRepeatDelaySeconds : input.repeatSeconds - dt;
-  if (isNew) return { move: direction, back };
-  if (input.repeatSeconds > 0) return { move: 0, back };
+  if (isNew) return { move, adjust, back };
+  if (input.repeatSeconds > 0) return idle;
   input.repeatSeconds = menuRepeatSeconds;
-  return { move: direction, back };
+  return { move, adjust, back };
 }

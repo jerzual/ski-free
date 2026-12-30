@@ -1,4 +1,4 @@
-import { type Note, type Section, STEPS_PER_BAR, type Track } from "./track";
+import { type Arrangement, type Note, type Section, STEPS_PER_BAR, type Track } from "./track";
 
 const STEPS_PER_BEAT = STEPS_PER_BAR / 4;
 
@@ -8,6 +8,8 @@ export interface SequencerOptions {
   play(note: Note, time: number, stepSeconds: number): void;
   /** Section to start from: the first one by default. */
   firstSection?: number;
+  /** Asked at the start of every bar. */
+  getArrangement?(): Arrangement;
 }
 
 /**
@@ -24,11 +26,12 @@ export function createSequencer(track: Track, startTime: number, options: Sequen
   let sectionStart = 0;
   let previousStart = 0;
   let stalls = 0;
+  let arrangement: Arrangement = "normal";
   let section: Section;
   let notesByStep: Map<number, Note[]>;
 
   const load = () => {
-    section = track.section(sectionIndex);
+    section = track.section(sectionIndex, arrangement);
     notesByStep = new Map();
     for (const note of section.notes) {
       const notes = notesByStep.get(note.step);
@@ -58,6 +61,11 @@ export function createSequencer(track: Track, startTime: number, options: Sequen
         stalls++;
       }
       while (timeOf(step) < now + options.lookaheadSeconds) {
+        const wanted = options.getArrangement?.() ?? "normal";
+        if ((step - sectionStart) % STEPS_PER_BAR === 0 && wanted !== arrangement) {
+          arrangement = wanted;
+          load();
+        }
         for (const note of notesByStep.get(step - sectionStart) ?? []) {
           options.play(note, timeOf(step), stepSeconds);
         }

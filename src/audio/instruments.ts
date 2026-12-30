@@ -126,6 +126,32 @@ export function createInstruments(ctx: BaseAudioContext, mixer: Mixer, kit: Drum
     track(oscillators, gain);
   }
 
+  /** The scream of the raves: a thick chord of saws that slides up to its note. */
+  function playHoover({ midi, steps }: PitchedNote, time: number, stepSeconds: number): void {
+    const end = time + steps * stepSeconds;
+    const filter = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 3200, Q: 1.5 });
+    const gain = new GainNode(ctx, { gain: 0 });
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(1, time + 0.02);
+    gain.gain.setValueAtTime(1, end - 0.04);
+    gain.gain.linearRampToValueAtTime(0, end);
+    filter.connect(gain).connect(mixer.hoover);
+    const oscillators = [-1224, -1176, -22, 0, 22].map((detune) => {
+      const oscillator = new OscillatorNode(ctx, { type: "sawtooth", detune });
+      const frequency = midiToHz(midi);
+      oscillator.frequency.setValueAtTime(frequency * semitonesToRate(-7), time);
+      oscillator.frequency.exponentialRampToValueAtTime(frequency, time + 0.09);
+      // Falls at the end, like a sigh.
+      oscillator.frequency.setValueAtTime(frequency, end - 0.06);
+      oscillator.frequency.exponentialRampToValueAtTime(frequency * semitonesToRate(-3), end);
+      oscillator.connect(filter);
+      oscillator.start(time);
+      oscillator.stop(end);
+      return oscillator;
+    });
+    track(oscillators, gain);
+  }
+
   return {
     setColor(newColor: SoundColor): void {
       color = newColor;
@@ -138,11 +164,12 @@ export function createInstruments(ctx: BaseAudioContext, mixer: Mixer, kit: Drum
       if (note.layer === "drums") playDrum(note, time, stepSeconds);
       else if (note.layer === "bass") playSub(note, time, stepSeconds);
       else if (note.layer === "stab") playStab(note, time, stepSeconds);
+      else if (note.layer === "hoover") playHoover(note, time, stepSeconds);
       else playPad(note, time, stepSeconds);
     },
     /** Silences everything, including the notes already scheduled. */
-    stopAll(): void {
-      for (const sources of voices) for (const source of sources) source.stop();
+    stopAll(time = 0): void {
+      for (const sources of voices) for (const source of sources) source.stop(time);
     },
   };
 }

@@ -4,6 +4,7 @@ import {
   JUNGLE_BASSES,
   JUNGLE_BREAKS,
   JUNGLE_FILLS,
+  JUNGLE_HOOVERS,
   JUNGLE_STABS,
   parseDrumBar,
 } from "./patterns";
@@ -25,9 +26,9 @@ it("has one valid character per step in every drum pattern", () => {
   for (const fill of JUNGLE_FILLS) expectValid(fill, STEPS_PER_BAR / 2);
 });
 
-it("keeps stabs and basses inside 2 bars, one bass note at a time", () => {
+it("keeps stabs, basses and hoovers inside 2 bars, one note at a time", () => {
   for (const stab of JUNGLE_STABS) expect(stab).toMatch(/^[X.]{32}$/);
-  for (const bass of JUNGLE_BASSES) {
+  for (const bass of [...JUNGLE_BASSES, ...JUNGLE_HOOVERS]) {
     bass.forEach(({ step, steps }, i) => {
       expect(step + steps).toBeLessThanOrEqual(bass[i + 1]?.step ?? 2 * STEPS_PER_BAR);
     });

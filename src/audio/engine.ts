@@ -1,14 +1,16 @@
 import { config } from "../game/config";
+import type { Mix } from "./director";
 import { renderDrumKit } from "./drum-kit";
 import { createInstruments } from "./instruments";
-import { createMixer } from "./mixer";
+import { createMixer, type PlayerLevels } from "./mixer";
 import { createSequencer, type Sequencer } from "./sequencer";
+import { playTick } from "./sfx";
 import { useAudioStore } from "./store";
-import type { Layer, Track } from "./track";
+import type { Drum, Layer, Track } from "./track";
 
 const { lookaheadSeconds, timerSeconds } = config.audio;
 
-/** Leaves time to prepare the first notes. */
+/** Leaves time to fade out the previous track, and to prepare the first notes. */
 const START_DELAY_SECONDS = 0.1;
 
 async function createSound() {
@@ -27,41 +29,62 @@ async function createSound() {
 let kit: ReturnType<typeof renderDrumKit> | undefined;
 const drumKit = () => (kit ??= renderDrumKit());
 
-/** Plays tracks. The sound itself is only created when first needed. */
+/** Plays tracks. The sound itself is only created once the browser allows it. */
 export function createAudioEngine() {
   let sound: Awaited<ReturnType<typeof createSound>> | undefined;
   let creation: Promise<void> | undefined;
   let track: Track | null = null;
   let firstSection = 0;
   let sequencer: Sequencer | null = null;
-  let isPaused = false;
+  let mix: Mix | null = null;
+  let levels: PlayerLevels = config.audio.playerLevels;
+  let isSuspended = false;
+  /** When a tape stop reaches silence. */
+  let silenceTime = Infinity;
   let timer: ReturnType<typeof setInterval> | undefined;
   const mutedLayers = new Set<Layer>();
 
+  const stopTimer = () => {
+    clearInterval(timer);
+    timer = undefined;
+  };
+
   const tick = () => {
-    if (sound && !isPaused) sequencer?.tick(sound.ctx.currentTime);
+    if (!sound || isSuspended) return;
+    const { currentTime } = sound.ctx;
+    if (currentTime >= silenceTime) {
+      sound.instruments.stopAll();
+      sequencer = null;
+      stopTimer();
+    } else if (levels.global > 0 && levels.music > 0) {
+      sequencer?.tick(currentTime);
+    }
   };
 
   function startSequencer(): void {
     if (!sound || !track) return;
     const { ctx, mixer, instruments } = sound;
-    // Three quarters of a beat.
-    mixer.setEchoSeconds((60 / track.tempo) * 0.75);
+    const startTime = ctx.currentTime + START_DELAY_SECONDS;
+    mixer.cutUntil(startTime - 0.02);
+    instruments.stopAll(startTime - 0.03);
+    mixer.setTrack(track.tempo, track.root);
     instruments.setColor(track.color);
-    sequencer = createSequencer(track, ctx.currentTime + START_DELAY_SECONDS, {
+    sequencer = createSequencer(track, startTime, {
       lookaheadSeconds,
       firstSection,
+      getArrangement: () => mix?.arrangement ?? "normal",
       play: (note, time, stepSeconds) => {
-        if (!mutedLayers.has(note.layer)) instruments.play(note, time, stepSeconds);
+        if (mutedLayers.has(note.layer) || (mix && !mix.layers.includes(note.layer))) return;
+        instruments.play(note, time, stepSeconds);
       },
     });
     tick();
   }
 
   /** Until the first click or key press, browsers ignore this. */
-  function applyPause(): void {
+  function applySuspension(): void {
     if (!sound) return;
-    const change = isPaused || !track ? sound.ctx.suspend() : sound.ctx.resume();
+    const change = isSuspended ? sound.ctx.suspend() : sound.ctx.resume();
     change.catch(() => {});
   }
 
@@ -85,31 +108,57 @@ export function createAudioEngine() {
       if (typeof AudioContext === "undefined") return;
       creation ??= createSound().then((created) => {
         sound = created;
+        if (mix) sound.mixer.setMix(mix);
+        sound.mixer.setPlayerLevels(levels);
         startSequencer();
-        applyPause();
+        applySuspension();
       });
-      applyPause();
+      applySuspension();
     },
     /** Starts a track, from its beginning unless a section is given. */
     play(newTrack: Track, section = 0): void {
-      sound?.instruments.stopAll();
       track = newTrack;
       firstSection = section;
-      isPaused = false;
+      silenceTime = Infinity;
       timer ??= setInterval(tick, timerSeconds * 1000);
       startSequencer();
-      this.unlock();
     },
     stop(): void {
       sound?.instruments.stopAll();
-      clearInterval(timer);
-      timer = undefined;
+      stopTimer();
       track = null;
       sequencer = null;
     },
-    setPaused(value: boolean): void {
-      isPaused = value;
-      applyPause();
+    /** Slows the music down to silence. */
+    tapeStop(): void {
+      // If the sound is allowed later, it must not start this track.
+      track = null;
+      if (sound && sequencer) silenceTime = sound.mixer.tapeStop();
+    },
+    /** Can be called every frame. */
+    setMix(newMix: Mix): void {
+      mix = newMix;
+      sound?.mixer.setMix(mix);
+    },
+    setPlayerLevels(newLevels: PlayerLevels): void {
+      levels = newLevels;
+      sound?.mixer.setPlayerLevels(levels);
+    },
+    /** Stops everything where it is, while the page is hidden. */
+    setSuspended(value: boolean): void {
+      isSuspended = value;
+      applySuspension();
+    },
+    /** Plays a drum of the music right now. */
+    hit(drum: Drum): void {
+      sound?.instruments.play(
+        { layer: "drums", step: 0, drum, velocity: 1, pitch: 0, isReversed: false, hasEcho: true },
+        sound.ctx.currentTime,
+        0,
+      );
+    },
+    playTick(): void {
+      if (sound) playTick(sound.ctx, sound.mixer.effects);
     },
   };
 }

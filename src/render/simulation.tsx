@@ -5,7 +5,8 @@ import { jumpWithPointer, steerWithGamepads, steerWithPointer } from "../game/in
 import type { RunEvent } from "../game/run";
 import { session } from "../game/session";
 import { useGameStore } from "../game/store";
-import { confirmMenu, moveMenuFocus } from "../screens/menu-focus";
+import { updateAudio } from "../audio/game-audio";
+import { adjustMenuFocus, confirmMenu, moveMenuFocus } from "../screens/menu-focus";
 import { useUiStore } from "../screens/store";
 import { growMountain } from "./projection";
 
@@ -72,13 +73,18 @@ export function Simulation() {
     const gamepads = navigator.getGamepads();
     steerWithGamepads(steering, gamepads);
     const menu = readMenuInput(menuInput.current, gamepads, delta, game.phase !== "playing");
-    if (menu.move || menu.back) steering.device = "gamepad";
+    if (menu.move || menu.adjust || menu.back) steering.device = "gamepad";
     if (useUiStore.getState().inputDevice !== steering.device) {
       useUiStore.getState().setInputDevice(steering.device);
     }
 
+    const { isOptionsOpen, setOptionsOpen } = useUiStore.getState();
     if (steering.pause) {
       steering.pause = false;
+      if (isOptionsOpen) {
+        setOptionsOpen(false);
+        return;
+      }
       if (game.phase === "playing") game.pause();
       else if (game.phase === "paused") game.resume();
       return;
@@ -87,7 +93,9 @@ export function Simulation() {
       const isConfirmed = steering.jump && steering.device === "gamepad";
       steering.jump = false;
       if (menu.move) moveMenuFocus(menu.move);
+      else if (menu.adjust) adjustMenuFocus(menu.adjust);
       else if (isConfirmed) confirmMenu();
+      else if (menu.back && isOptionsOpen) setOptionsOpen(false);
       else if (menu.back && game.phase === "paused") game.resume();
       else if (menu.back && game.phase === "gameover") game.quit();
       return;
@@ -108,6 +116,9 @@ export function Simulation() {
     }
     if (session.run.isOver) game.endRun();
   }, -1);
+
+  // Same priority, but declared later: it runs once the run has advanced.
+  useFrame(() => updateAudio(useUiStore.getState().isOptionsOpen), -1);
 
   return null;
 }

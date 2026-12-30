@@ -9,6 +9,8 @@ import { DRUMS, type Section } from "./track";
 const SEEDS = Array.from({ length: 200 }, (_, i) => `seed-${i}`);
 const SECTIONS = Array.from({ length: FORM.length + 2 }, (_, i) => i);
 
+const ARRANGEMENTS = ["normal", "combo", "chase"] as const;
+
 const layersOf = ({ notes }: Section) => new Set(notes.map(({ layer }) => layer));
 
 it("gives the same song for the same seed, whatever the order of the sections", () => {
@@ -32,8 +34,11 @@ it("varies a section when it comes back", () => {
 it("only has notes of the scale, inside their section", () => {
   for (const seed of SEEDS) {
     const song = createSong(seed);
-    for (const index of SECTIONS) {
-      const { steps, notes } = song.section(index);
+    for (const [index, arrangement] of [...SECTIONS.entries()].flatMap(([i]) =>
+      ARRANGEMENTS.map((name) => [i, name] as const),
+    )) {
+      const { steps, notes } = song.section(index, arrangement);
+      expect(steps).toBe(song.section(index).steps);
       for (const note of notes) {
         const length = note.layer === "drums" ? 1 : note.steps;
         if (note.step < 0 || note.step + length > steps) throw new Error(`${seed}: too long`);
@@ -52,6 +57,18 @@ it("builds up from the intro to the drop", () => {
     expect(layersOf(intro!)).toEqual(new Set(["drums", "stab", "pad"]));
     expect(layersOf(drop!)).toEqual(new Set(["drums", "bass", "stab", "pad"]));
     expect(breakdown!.notes.length).toBeLessThan(drop!.notes.length / 2);
+  }
+});
+
+it("adds the hook to every section during a combo, and the hoover during a chase", () => {
+  const song = createSong("a");
+  for (const index of SECTIONS) {
+    const combo = song.section(index, "combo");
+    expect(combo.notes.some((note) => note.layer === "drums" && note.drum === "ride")).toBe(true);
+    expect(layersOf(combo)).toContain("stab");
+    const chase = new Set(["drums", "bass", "hoover", "pad"]);
+    expect(layersOf(song.section(index, "chase"))).toEqual(chase);
+    expect(layersOf(song.section(index))).not.toContain("hoover");
   }
 });
 

@@ -78,14 +78,14 @@ export const JUNGLE_FILLS: NonEmpty<DrumBar> = [
 ];
 
 /** Over 2 bars, in steps. Degrees of the scale, relative to the root of the chord. */
-export type BassPattern = readonly {
+export type MelodicPattern = readonly {
   step: number;
   steps: number;
   degree: number;
   slideFrom?: number;
 }[];
 
-export const JUNGLE_BASSES: NonEmpty<BassPattern> = [
+export const JUNGLE_BASSES: NonEmpty<MelodicPattern> = [
   // Lazy, with a climb at the end.
   [
     { step: 0, steps: 7, degree: 0 },
@@ -134,4 +134,27 @@ export const JUNGLE_STABS: NonEmpty<string> = [
   "X..X..X.................X.......",
   "......X...X...........X...X.....",
   "..X.............X..X............",
+];
+
+/** Over 2 bars, during a chase. Degrees relative to the root of the chord. */
+export const JUNGLE_HOOVERS: NonEmpty<MelodicPattern> = [
+  [
+    { step: 0, steps: 6, degree: 0 },
+    { step: 6, steps: 6, degree: 2 },
+    { step: 12, steps: 4, degree: 1 },
+    { step: 16, steps: 14, degree: 0 },
+  ],
+  [
+    { step: 0, steps: 3, degree: 0 },
+    { step: 3, steps: 3, degree: 0 },
+    { step: 6, steps: 8, degree: 4 },
+    { step: 16, steps: 3, degree: 0 },
+    { step: 19, steps: 3, degree: 0 },
+    { step: 22, steps: 8, degree: 2 },
+  ],
+  [
+    { step: 4, steps: 10, degree: 0 },
+    { step: 20, steps: 4, degree: 2 },
+    { step: 24, steps: 8, degree: -1 },
+  ],
 ];

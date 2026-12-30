@@ -1,10 +1,11 @@
 import { createRng, type NonEmpty } from "../game/rng";
 import {
-  type BassPattern,
   type Break,
   JUNGLE_BASSES,
   JUNGLE_BREAKS,
+  JUNGLE_HOOVERS,
   JUNGLE_STABS,
+  type MelodicPattern,
 } from "./patterns";
 import { createSection } from "./section";
 import { JUNGLE_PROGRESSIONS, type Scale } from "./theory";
@@ -37,8 +38,9 @@ export interface SongIdentity {
   /** How long each chord lasts, in bars. */
   chordBars: number;
   drumBreak: Break;
-  bass: BassPattern;
+  bass: MelodicPattern;
   stab: string;
+  hoover: MelodicPattern;
 }
 
 export interface Song extends SongIdentity, Track {}
@@ -64,6 +66,7 @@ export function createSong(seed: string): Song {
     drumBreak: stream("break").pick(JUNGLE_BREAKS),
     bass: stream("bass").pick(JUNGLE_BASSES),
     stab: stream("stab").pick(JUNGLE_STABS),
+    hoover: stream("hoover").pick(JUNGLE_HOOVERS),
   };
   return {
     ...identity,
@@ -74,6 +77,7 @@ export function createSong(seed: string): Song {
       padCutoff: color.range(1100, 2300),
       stabCutoff: color.range(1500, 3300),
     },
-    section: (index) => createSection(identity, sectionKind(index), index),
+    section: (index, arrangement = "normal") =>
+      createSection(identity, sectionKind(index), index, arrangement),
   };
 }

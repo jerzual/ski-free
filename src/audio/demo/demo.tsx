@@ -1,6 +1,7 @@
 import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
 import { initialSeed, normalizeSeed, randomSeed } from "../../game/seed";
 import { Button, TextField } from "../../ui";
+import { direct, type Situation } from "../director";
 import { createAudioEngine, preloadAudio } from "../engine";
 import { createSong, FORM, type Song, sectionKind } from "../song";
 import { noteName } from "../theory";
@@ -10,14 +11,38 @@ import "./demo.css";
 const engine = createAudioEngine();
 preloadAudio();
 
+const RUN: Situation = {
+  phase: "playing",
+  skier: { state: "skiing", launchedBy: "jump", crashSeconds: 0 },
+  yeti: { state: "away" },
+  multiplier: 1,
+  hunger: 0,
+  hasMetYeti: true,
+  isOptionsOpen: false,
+};
+/** Everything the music reacts to. */
+const SITUATIONS = {
+  run: RUN,
+  "combo ×3": { ...RUN, multiplier: 3 },
+  chase: { ...RUN, yeti: { state: "chasing" } },
+  hungry: { ...RUN, hunger: 1 },
+  "in the air": { ...RUN, skier: { ...RUN.skier, state: "airborne", launchedBy: "ramp" } },
+  crashed: { ...RUN, skier: { ...RUN.skier, state: "crashed", crashSeconds: 1.2 } },
+  paused: { ...RUN, phase: "paused" },
+  title: { ...RUN, phase: "menu" },
+  "game over": { ...RUN, phase: "gameover" },
+} satisfies Record<string, Situation>;
+type SituationName = keyof typeof SITUATIONS;
+const SITUATION_NAMES = Object.keys(SITUATIONS) as SituationName[];
+
 const MAX_HISTORY = 10;
 const STEPS = Array.from({ length: STEPS_PER_BAR }, (_, step) => step);
-const ROWS = [...DRUMS, "bass", "stab"] as const;
+const ROWS = [...DRUMS, "bass", "stab", "hoover"] as const;
 
 const rowOf = (note: Note) => (note.layer === "drums" ? note.drum : note.layer);
 
 function symbolOf(note: Note): string {
-  if (note.layer === "bass") return noteName(note.midi);
+  if (note.layer === "bass" || note.layer === "hoover") return noteName(note.midi);
   if (note.layer !== "drums") return "X";
   if (note.isReversed) return "<";
   if (note.pitch > 0) return `+${note.pitch}`;
@@ -85,11 +110,17 @@ export function Demo() {
   const [history, setHistory] = useState<readonly string[]>([seed]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [muted, setMuted] = useState<readonly Layer[]>([]);
+  const [situation, setSituation] = useState<SituationName>("run");
   const [status, setStatus] = useState(stopped);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   const song = useMemo(() => createSong(seed), [seed]);
-  const section = useMemo(() => song.section(status.section), [song, status.section]);
+  const { arrangement } = direct(SITUATIONS[situation]);
+  const section = useMemo(
+    () => song.section(status.section, arrangement),
+    [song, status.section, arrangement],
+  );
+  useEffect(() => engine.setMix(direct(SITUATIONS[situation])), [situation]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -118,6 +149,7 @@ export function Demo() {
     // Reloading the page, or sharing its address, keeps the song.
     window.history.replaceState(null, "", `?${new URLSearchParams({ seed: newSeed })}`);
     setStatus({ ...stopped, section: firstSection });
+    engine.unlock();
     engine.play(createSong(newSeed), firstSection);
     setIsPlaying(true);
   };
@@ -187,6 +219,23 @@ export function Demo() {
             {kind}
           </Button>
         ))}
+      </div>
+      <div className="audio-demo-row" role="group" aria-label="Situation">
+        <span>Situation</span>
+        {SITUATION_NAMES.map((name) => (
+          <Button
+            key={name}
+            size="small"
+            color={name === situation ? "yellow" : "paper"}
+            aria-pressed={name === situation}
+            onClick={() => setSituation(name)}
+          >
+            {name}
+          </Button>
+        ))}
+        <Button size="small" color="turquoise" onClick={() => engine.tapeStop()}>
+          eaten
+        </Button>
       </div>
       <div className="audio-demo-row" role="group" aria-label="Layers">
         <span>Layers</span>

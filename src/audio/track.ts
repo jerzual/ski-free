@@ -4,7 +4,7 @@ export const STEPS_PER_BAR = 16;
 export const DRUMS = ["kick", "snare", "hat", "ride", "crash"] as const;
 export type Drum = (typeof DRUMS)[number];
 
-export const LAYERS = ["drums", "bass", "stab", "pad"] as const;
+export const LAYERS = ["drums", "bass", "stab", "hoover", "pad"] as const;
 export type Layer = (typeof LAYERS)[number];
 
 export interface DrumNote {
@@ -47,12 +47,20 @@ export interface SoundColor {
   stabCutoff: number;
 }
 
+/** `combo` adds the hook and the ride to any section, `chase` turns it into a wild drop. */
+export type Arrangement = "normal" | "combo" | "chase";
+
 export interface Track {
   /** Beats per minute. */
   tempo: number;
   /** Position of every second step between its neighbours: 0.5 is straight. */
   swing: number;
   color: SoundColor;
-  /** Endless: any number gives a section, and always the same one. */
-  section(index: number): Section;
+  /** MIDI note, in the lowest octave. */
+  root: number;
+  /**
+   * Endless: any number gives a section, and always the same one. The arrangement changes its
+   * notes, never its length.
+   */
+  section(index: number, arrangement?: Arrangement): Section;
 }

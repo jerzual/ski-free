@@ -1,6 +1,7 @@
 import { useGameStore } from "../game/store";
 import { Hud } from "./hud";
 import { GameOverMenu, PauseMenu, TitleMenu } from "./menus";
+import { OptionsMenu } from "./options";
 import { useUiStore } from "./store";
 import "./screens.css";
 
@@ -8,11 +9,14 @@ import "./screens.css";
 export function Screens() {
   const phase = useGameStore((s) => s.phase);
   const usesGamepad = useUiStore((s) => s.inputDevice === "gamepad");
+  const hasOptions = phase === "menu" || phase === "paused";
+  const isOptionsOpen = useUiStore((s) => s.isOptionsOpen) && hasOptions;
   return (
     <div className="screens" data-show-focus={usesGamepad || undefined}>
       {(phase === "playing" || phase === "paused") && <Hud />}
-      {phase === "menu" && <TitleMenu />}
-      {phase === "paused" && <PauseMenu />}
+      {phase === "menu" && !isOptionsOpen && <TitleMenu />}
+      {phase === "paused" && !isOptionsOpen && <PauseMenu />}
+      {isOptionsOpen && <OptionsMenu />}
       {phase === "gameover" && <GameOverMenu />}
     </div>
   );

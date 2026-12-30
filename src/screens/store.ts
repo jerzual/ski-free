@@ -18,6 +18,11 @@ export interface UiState {
   /** Last device used: decides which control hints are shown. */
   inputDevice: InputDevice;
   setInputDevice(device: InputDevice): void;
+  isOptionsOpen: boolean;
+  setOptionsOpen(isOpen: boolean): void;
+  /** Seed being typed on the title screen, kept while the options are open. */
+  seedDraft: string | null;
+  setSeedDraft(seed: string | null): void;
   /** Points shown where they were scored on the slope. */
   popups: Popup[];
   addPopup(points: number, place: ScorePlace, side: Popup["side"]): void;
@@ -37,6 +42,10 @@ let nextId = 0;
 export const useUiStore = create<UiState>()((set) => ({
   inputDevice: "mouse",
   setInputDevice: (inputDevice) => set({ inputDevice }),
+  isOptionsOpen: false,
+  setOptionsOpen: (isOptionsOpen) => set({ isOptionsOpen }),
+  seedDraft: null,
+  setSeedDraft: (seedDraft) => set({ seedDraft }),
   popups: [],
   addPopup: (points, { event, x, y }, side) =>
     set(({ popups }) => ({

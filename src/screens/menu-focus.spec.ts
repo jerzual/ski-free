@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { confirmMenu, moveMenuFocus } from "./menu-focus";
+import { adjustMenuFocus, confirmMenu, moveMenuFocus } from "./menu-focus";
 
 const focused = () => document.activeElement?.id;
 
@@ -32,4 +32,17 @@ it("does nothing without a menu", () => {
   document.body.innerHTML = "";
   moveMenuFocus(1);
   confirmMenu();
+});
+
+it("adjusts sliders, and tells the page", () => {
+  document.body.innerHTML = `
+    <section data-menu><input id="level" type="range" step="10" value="90" /><button></button></section>`;
+  const values: string[] = [];
+  document.body.oninput = (event) => values.push((event.target as HTMLInputElement).value);
+  adjustMenuFocus(-1);
+  moveMenuFocus(1);
+  expect(focused()).toBe("level");
+  for (const change of [1, 1, -1]) adjustMenuFocus(change);
+  // The second step up was already at the end.
+  expect(values).toEqual(["100", "90"]);
 });

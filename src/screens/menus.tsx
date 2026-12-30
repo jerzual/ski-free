@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useAudioStore } from "../audio/store";
 import type { InputDevice } from "../game/input/steering";
 import { randomSeed } from "../game/seed";
@@ -33,6 +32,11 @@ function Controls() {
   return <ControlHints hints={HINTS[useUiStore((s) => s.inputDevice)]} />;
 }
 
+function OptionsButton() {
+  const setOptionsOpen = useUiStore((s) => s.setOptionsOpen);
+  return <Button onClick={() => setOptionsOpen(true)}>Options</Button>;
+}
+
 /** Browsers may not accept a gamepad button as a permission to play sound. */
 function SoundHint() {
   const usesGamepad = useUiStore((s) => s.inputDevice === "gamepad");
@@ -42,7 +46,8 @@ function SoundHint() {
 
 export function TitleMenu() {
   const { seed, bestScore, hasMetYeti, start } = useGameStore();
-  const [newSeed, setNewSeed] = useState(seed);
+  const { seedDraft, setSeedDraft } = useUiStore();
+  const newSeed = seedDraft ?? seed;
   return (
     <Backdrop data-menu>
       <Logo text="SkiFree 3D" />
@@ -51,6 +56,7 @@ export function TitleMenu() {
           onSubmit={(event) => {
             event.preventDefault();
             start(newSeed);
+            setSeedDraft(null);
           }}
         >
           <Button type="submit" color="pink" size="large" autoFocus>
@@ -62,9 +68,10 @@ export function TitleMenu() {
             maxLength={32}
             spellCheck={false}
             autoComplete="off"
-            onChange={(event) => setNewSeed(event.target.value)}
+            onChange={(event) => setSeedDraft(event.target.value)}
           />
         </form>
+        <OptionsButton />
         <p>
           Score with gates, ramps and close calls.
           {hasMetYeti && " Bore the yeti, and it will come for you."}
@@ -92,6 +99,7 @@ export function PauseMenu() {
           Resume
         </Button>
         <Button onClick={() => start()}>Restart</Button>
+        <OptionsButton />
         <Button onClick={quit}>Quit</Button>
         <Controls />
       </Card>

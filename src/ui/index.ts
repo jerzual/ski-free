@@ -11,6 +11,7 @@ export { Logo } from "./logo";
 export { OutlinedText } from "./outlined-text";
 export { ScorePanel } from "./score-panel";
 export { ScorePopup } from "./score-popup";
+export { Slider } from "./slider";
 export { TextField } from "./text-field";
 export { YetiFace } from "./yeti-face";
 export { YetiMeter } from "./yeti-meter";

@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
 import { createSequencer } from "./sequencer";
-import type { Note, Track } from "./track";
+import type { Arrangement, Note, Track } from "./track";
 
 /** 150 BPM: a step lasts 0.1 s. Sections of 4 steps, whose notes are numbered from the start. */
 const track = (swing = 0.5): Track => ({
   tempo: 150,
   swing,
+  root: 28,
   color: { breakPitch: 0, padCutoff: 0, stabCutoff: 0 },
   section: (index) => ({
     steps: 4,
@@ -70,4 +71,29 @@ it("can start from any section", () => {
   sequencer.tick(1);
   expect(played[0]).toEqual({ midi: 12, time: 1 });
   expect(sequencer.positionAt(1.15)).toEqual({ section: 3, step: 1 });
+});
+
+it("changes the arrangement at the start of a bar only", () => {
+  let arrangement: Arrangement = "normal";
+  const played: string[] = [];
+  const long: Track = {
+    ...track(),
+    section: (_, wanted = "normal") => ({
+      steps: 32,
+      notes: Array.from({ length: 32 }, (_note, step) => {
+        return { layer: wanted === "chase" ? "hoover" : "pad", step, steps: 1, midi: 60 };
+      }),
+    }),
+  };
+  const sequencer = createSequencer(long, 0, {
+    lookaheadSeconds: 0.1,
+    play: ({ layer }) => played.push(layer),
+    getArrangement: () => arrangement,
+  });
+  for (let now = 0; now < 3; now += 0.05) {
+    if (now > 0.5) arrangement = "chase";
+    sequencer.tick(now);
+  }
+  expect(played.indexOf("hoover")).toBe(16);
+  expect(played.lastIndexOf("pad")).toBe(15);
 });

@@ -49,3 +49,16 @@ describe("readMenuInput", () => {
     expect(readMenuInput(input, [pad(0, 1)], 1 / 60, true).back).toBe(false);
   });
 });
+
+it("adjusts with left and right, apart from moving", () => {
+  const input = createMenuInput();
+  const read = (held: ReturnType<typeof pad>) => {
+    const { move, adjust } = readMenuInput(input, [held], 1 / 60, true);
+    readMenuInput(input, [pad(0)], 1 / 60, true);
+    return [move, adjust];
+  };
+  expect(read(pad(0, 14))).toEqual([0, -1]);
+  expect(read(pad(0, 15))).toEqual([0, 1]);
+  expect(read({ ...pad(0), axes: [0.9, 0.6] })).toEqual([0, 1]);
+  expect(read({ ...pad(0), axes: [0.6, 0.9] })).toEqual([1, 0]);
+});

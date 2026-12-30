@@ -185,7 +185,19 @@ export const config = {
     timerSeconds: 0.025,
     /** Extra notes are dropped. */
     maxVoices: 48,
-    levels: { global: 0.8, drums: 1.1, bass: 0.26, pad: 0.06, stab: 0.1, echo: 0.35, reverb: 0.5 },
+    /** Defaults of the options screen, in percent. */
+    playerLevels: { global: 80, music: 70, effects: 100 },
+    levels: {
+      music: 1.3,
+      drums: 1.1,
+      bass: 0.26,
+      pad: 0.06,
+      stab: 0.1,
+      hoover: 0.13,
+      drone: 0.12,
+      echo: 0.35,
+      reverb: 0.5,
+    },
     /** How far each kick pushes the bass and the pads down, and how fast they come back. */
     pumping: { depth: 0.45, recoverySeconds: 0.09 },
   },
