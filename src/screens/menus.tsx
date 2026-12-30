@@ -37,7 +37,7 @@ export function TitleMenu() {
   const [newSeed, setNewSeed] = useState(seed);
   return (
     <Backdrop data-menu>
-      <Logo text="Ski Free" />
+      <Logo text="SkiFree 3D" />
       <Card color="yellow" pattern="squiggle" className="menu">
         <form
           onSubmit={(event) => {

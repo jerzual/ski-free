@@ -226,7 +226,7 @@ export function Demo() {
 
       <Screen title="In context: title">
         <Backdrop>
-          <Logo text="Ski Free" />
+          <Logo text="SkiFree 3D" />
           <Card color="yellow" pattern="squiggle" className="demo-menu">
             <Button color="pink" size="large">
               Start

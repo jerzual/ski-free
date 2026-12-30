@@ -1,6 +1,5 @@
-import { Matrix4, Quaternion, Vector3 } from "three/webgpu";
-import { placeSprite } from "../place-sprite";
-import { project, SLOPE } from "../projection";
+import { Matrix4, type Object3D, Quaternion, Vector3 } from "three/webgpu";
+import { CAMERA_POSITION, project, SLOPE } from "../projection";
 
 const UP = new Vector3(0, 1, 0);
 const right = new Vector3();
@@ -21,23 +20,34 @@ export function uprightOrientation(turn: number, target: Quaternion): Quaternion
   return target.setFromAxisAngle(UP, turn);
 }
 
+/**
+ * Models stand on a round surface, which would hide part of their base. They are drawn this much
+ * closer to the camera, and shrunk to look exactly the same.
+ */
+const CLEARANCE = 2.5;
+
 const point = { x: 0, y: 0, z: 0, turn: 0 };
-const unit = { width: 1, height: 1 };
 
 /**
- * Puts the feet of a model on the slope, exactly like a sprite, so that both can be mixed. Its
- * orientation is up to the caller.
+ * Puts the feet of a model on the slope. `dx` and `dy` are relative to the skier, and `lift` is the
+ * height above the ground. The orientation is up to the caller.
  */
-export function placeModel(
-  object: Parameters<typeof placeSprite>[0],
-  dx: number,
-  dy: number,
-  lift = 0,
-): void {
-  placeSprite(object, unit, dx, dy, lift);
-  // Sprites are flat, and tilted towards the camera.
-  object.scale.setScalar(object.scale.x);
+export function placeModel(object: Object3D, dx: number, dy: number, lift = 0): void {
+  const { x, y: groundY, z, turn } = project(dx, dy, point);
+  const y = groundY + lift;
   object.rotation.set(0, 0, 0);
+  object.visible = Math.abs(turn) < Math.PI / 2;
+  if (!object.visible) return;
+
+  const [cameraX, cameraY, cameraZ] = CAMERA_POSITION;
+  const distance = Math.hypot(cameraX - x, cameraY - y, cameraZ - z);
+  const shift = CLEARANCE / distance;
+  object.position.set(
+    x + (cameraX - x) * shift,
+    y + (cameraY - y) * shift,
+    z + (cameraZ - z) * shift,
+  );
+  object.scale.setScalar(1 - shift);
 }
 
 /** Like `placeModel`, and turns the model to face away from the mountain. */

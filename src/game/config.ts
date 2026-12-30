@@ -25,7 +25,6 @@ export const config = {
   },
   world: {
     chunkSize: 16,
-    pixelsPerUnit: 16,
     /** Chance for each 4 x 4 cell to hold an object, at the start and at full difficulty. */
     startDensity: 0.25,
     maxDensity: 0.55,

@@ -14,7 +14,7 @@ export interface ObjectRules {
   variants: number;
 }
 
-/** Footprints are smaller than the sprites, so that brushing past branches is forgiven. */
+/** Footprints are smaller than the models, so that brushing past branches is forgiven. */
 export const objectRules: Record<ObjectKind, ObjectRules> = {
   smallTree: {
     effect: "solid",

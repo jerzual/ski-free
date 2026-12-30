@@ -2,7 +2,7 @@ import { Object3D, PerspectiveCamera, Vector3 } from "three";
 import { afterEach, describe, expect, it } from "vitest";
 import { config } from "../game/config";
 import { headingFromScreen } from "../game/input/heading";
-import { placeSprite } from "./place-sprite";
+import { placeModel } from "./models/place-model";
 import {
   CAMERA_POSITION,
   getMountainRadius,
@@ -105,34 +105,32 @@ it("finds the same place on screen as the camera", () => {
   }
 });
 
-describe("placeSprite", () => {
-  const sprite = { width: 2, height: 4 };
-
-  it("draws a sprite where it stands, although it is moved towards the camera", () => {
-    const object = new Object3D();
-    placeSprite(object, sprite, 12, 5);
-    object.updateMatrixWorld();
-    const base = object.localToWorld(new Vector3(0, 0, 0)).project(camera);
-    const expected = toScreen(12, 5);
-    expect(base.x).toBeCloseTo(expected.x);
-    expect(base.y).toBeCloseTo(expected.y);
+describe("placeModel", () => {
+  it("draws a model where it stands, although it is moved towards the camera", () => {
+    for (const [dx, dy] of [
+      [12, 5],
+      [25, -8],
+    ] as const) {
+      const object = new Object3D();
+      placeModel(object, dx, dy);
+      const base = object.position.clone().project(camera);
+      const expected = toScreen(dx, dy);
+      expect(base.x).toBeCloseTo(expected.x);
+      expect(base.y).toBeCloseTo(expected.y);
+    }
   });
 
-  it("keeps sprites upright and undistorted on the sides", () => {
+  it("keeps the size of models on screen", () => {
     const object = new Object3D();
-    placeSprite(object, sprite, 25, -8);
+    placeModel(object, 0, 0);
     object.updateMatrixWorld();
-    const corner = (x: number, y: number) =>
-      object.localToWorld(new Vector3(x, y, 0)).project(camera);
-    const [base, top, right] = [corner(0, 0), corner(0, 1), corner(1, 0)];
-    expect(top.x).toBeCloseTo(base.x);
-    expect(right.y).toBeCloseTo(base.y);
-    expect((top.y - base.y) / ((right.x - base.x) * camera.aspect)).toBeCloseTo(2);
+    const top = object.localToWorld(new Vector3(0, 2, 0)).project(camera);
+    expect(top.y).toBeCloseTo(projectToScreen(0, 0, 2).y, 1);
   });
 
-  it("hides sprites behind the mountain", () => {
+  it("hides models behind the mountain", () => {
     const object = new Object3D();
-    placeSprite(object, sprite, config.framing.mountainRadius * 2, 0);
+    placeModel(object, config.framing.mountainRadius * 2, 0);
     expect(object.visible).toBe(false);
   });
 });
