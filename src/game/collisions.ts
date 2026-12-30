@@ -33,7 +33,7 @@ export function collide(skier: Skier, objects: readonly WorldObject[]): void {
       }
     } else if (skier.state === "skiing" && skier.speed >= minLaunchSpeed) {
       if (effect === "ramp") {
-        launch(skier, "ramp", rampVelocity * (0.5 + (0.5 * skier.speed) / maxSpeed));
+        launch(skier, "ramp", rampVelocity * (0.5 + 0.5 * Math.min(1, skier.speed / maxSpeed)));
       } else {
         skier.speed *= 1 - bumpSpeedLoss;
         launch(skier, "bump", bumpVelocity);

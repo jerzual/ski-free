@@ -30,7 +30,7 @@ export const config = {
     minSpacing: 3,
     startClearRadius: 9,
     /** No tree this far below a ramp, where the skier lands without much control. */
-    landingLength: 14,
+    landingLength: 16,
     landingHalfWidth: 2.5,
   },
   input: {
@@ -46,6 +46,13 @@ export const config = {
     maxSpeed: 10,
     acceleration: 7,
     braking: 16,
+    /**
+     * Skiing straight down slowly builds up extra speed. All of it at 0 degrees, and less and less
+     * up to `tuckDegrees` on both sides.
+     */
+    tuckExtraSpeed: 2.5,
+    tuckAcceleration: 0.8,
+    tuckDegrees: 20,
     /** Higher turns faster: about 63% of the turn is done after 1 / turnRate seconds. */
     turnRate: 9,
     crashSeconds: 1.5,
@@ -86,7 +93,7 @@ export const config = {
     impatienceSeconds: 120,
     /** Relative to the skier's top speed. */
     speedRatio: 0.95,
-    speedGrowthPerChase: 0.03,
+    speedGrowthPerChase: 0.05,
     chaseSeconds: 10,
     /** Just above the top of the screen. */
     spawnDistance: 18,

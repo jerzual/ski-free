@@ -61,8 +61,16 @@ export function crash(skier: Skier): void {
   skier.verticalSpeed = 0;
 }
 
+/** Full speed is straight down, where the skier can also go into a tuck. */
+function targetSpeedAt(heading: number): number {
+  const { maxSpeed, tuckExtraSpeed, tuckDegrees } = config.skier;
+  const degrees = (Math.abs(heading) * 180) / Math.PI;
+  const tuck = tuckExtraSpeed * Math.max(0, 1 - degrees / tuckDegrees);
+  return (maxSpeed + tuck) * Math.max(0, Math.cos(heading));
+}
+
 export function stepSkier(skier: Skier, input: SkierInput, dt: number): void {
-  const { maxSpeed, acceleration, braking, turnRate, airControl, gravity } = config.skier;
+  const { acceleration, braking, turnRate, airControl, gravity } = config.skier;
 
   if (skier.state === "eaten") return;
   if (skier.state === "crashed") {
@@ -102,10 +110,11 @@ export function stepSkier(skier: Skier, input: SkierInput, dt: number): void {
       skier.verticalSpeed = 0;
     }
   } else {
-    const targetSpeed = maxSpeed * Math.max(0, Math.cos(skier.heading));
+    const targetSpeed = targetSpeedAt(skier.heading);
+    const gain = skier.speed < config.skier.maxSpeed ? acceleration : config.skier.tuckAcceleration;
     skier.speed =
       skier.speed < targetSpeed
-        ? Math.min(targetSpeed, skier.speed + acceleration * dt)
+        ? Math.min(targetSpeed, skier.speed + gain * dt)
         : Math.max(targetSpeed, skier.speed - braking * dt);
   }
 

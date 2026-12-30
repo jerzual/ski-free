@@ -7,10 +7,20 @@ function run(heading: number, seconds: number, skier = createSkier()) {
   return skier;
 }
 
-it("reaches full speed straight downhill", () => {
-  const skier = run(0, 5);
-  expect(skier.speed).toBeCloseTo(config.skier.maxSpeed);
-  expect(skier.y).toBeGreaterThan(35);
+const { maxSpeed, tuckExtraSpeed } = config.skier;
+
+it("reaches full speed downhill, then slowly gains more when going straight", () => {
+  const skier = run(0, 2);
+  expect(skier.speed).toBeGreaterThan(maxSpeed);
+  expect(skier.speed).toBeLessThan(maxSpeed + tuckExtraSpeed / 2);
+  run(0, 5, skier);
+  expect(skier.speed).toBeCloseTo(maxSpeed + tuckExtraSpeed);
+});
+
+it("loses the extra speed when turning", () => {
+  const skier = run(0, 7);
+  run(0.5, 1, skier);
+  expect(skier.speed).toBeCloseTo(maxSpeed * Math.cos(0.5), 1);
 });
 
 it("goes slower at an angle", () => {
@@ -25,7 +35,7 @@ it("brakes to a stop on both sides, and can start again", () => {
     run((side * Math.PI) / 2, 2, skier);
     expect(skier.speed).toBeCloseTo(0);
     run(0, 3, skier);
-    expect(skier.speed).toBeCloseTo(config.skier.maxSpeed);
+    expect(skier.speed).toBeGreaterThanOrEqual(maxSpeed);
   }
 });
 
