@@ -66,8 +66,8 @@ export function createOutline(geometry: BufferGeometry): BufferGeometry {
   return outline;
 }
 
-/** What can be scored with is outlined like the characters, to be spotted early. */
-export const isOutlined = (model: string) => /^(skier|gate|ramp)/.test(model);
+/** Characters are outlined, and so is what can be scored with, to be spotted early. */
+export const isOutlined = (model: string) => /^(skier|yeti|hat|gate|ramp)/.test(model);
 
 /** Small or thin parts, that an outline would turn into dark blobs. */
 const WITHOUT_OUTLINE = /^(pole|face)/;

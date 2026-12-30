@@ -23,7 +23,10 @@ export interface SkierPose {
 export type PoseInput = Pick<
   Skier,
   "state" | "heading" | "speed" | "trickSeconds" | "crashSeconds"
->;
+> & {
+  /** Time spent in the hands of the yeti. */
+  eatenSeconds?: number;
+};
 
 const glide: SkierPose = {
   body: 0.25,
@@ -109,10 +112,23 @@ function crashPose({ speed, crashSeconds }: PoseInput): SkierPose {
   return pose;
 }
 
+/** Arms and legs all over the place. */
+function panicPose(seconds: number): SkierPose {
+  return {
+    ...jump,
+    skiLift: 1,
+    head: -0.2,
+    armOut: 1.7 + Math.sin(seconds * 23) * 0.6,
+    legOut: 0.4 + Math.sin(seconds * 17) * 0.2,
+    crouch: 0.1 + Math.sin(seconds * 19) * 0.09,
+  };
+}
+
 /** The pose to reach. The model gets there smoothly. */
 export function skierPose(skier: PoseInput): SkierPose {
   const { state, heading, speed, trickSeconds } = skier;
-  if (state === "crashed" || state === "eaten") return crashPose(skier);
+  if (state === "eaten") return panicPose(skier.eatenSeconds ?? 0);
+  if (state === "crashed") return crashPose(skier);
   if (state === "airborne") return trickSeconds > 0 ? trick : jump;
 
   const angle = Math.abs(heading);

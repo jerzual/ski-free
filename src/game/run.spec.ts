@@ -151,7 +151,7 @@ describe("createRun", () => {
     }
     expect(run.isOver).toBe(true);
     expect(run.skier.state).toBe("eaten");
-    expect([...types]).toEqual(["yetiComes", "eaten"]);
+    expect([...types]).toEqual(["yetiComes", "eaten", "burp"]);
   });
 });
 

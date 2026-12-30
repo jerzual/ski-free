@@ -59,14 +59,19 @@ function Reasons({ popups, side }: { popups: Popup[]; side: Popup["side"] }) {
   );
 }
 
-/** Over the skier's head after a crash. */
-function Ouch() {
-  const { ouch, hideOuch } = useUiStore();
-  if (ouch === 0) return null;
+/** Over the head of whoever makes the noise. */
+function ShoutText() {
+  const { shout, setShout } = useUiStore();
+  if (!shout) return null;
   return (
-    <div key={ouch} className="ouch" onAnimationEnd={hideOuch}>
+    <div
+      key={shout.id}
+      className="shout"
+      data-tall={shout.text === "Burp!" || undefined}
+      onAnimationEnd={() => setShout(null)}
+    >
       <OutlinedText size="medium" color="yellow">
-        Ouch!
+        {shout.text}
       </OutlinedText>
     </div>
   );
@@ -79,7 +84,7 @@ export function Popups() {
       {popups.map((popup) => (
         <PlacedPopup key={popup.id} popup={popup} />
       ))}
-      <Ouch />
+      <ShoutText />
       <Reasons popups={popups} side="left" />
       <Reasons popups={popups} side="right" />
     </>

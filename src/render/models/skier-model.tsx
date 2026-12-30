@@ -1,21 +1,15 @@
 import { useFrame } from "@react-three/fiber";
 import { use, useRef } from "react";
-import { type Mesh, MeshBasicNodeMaterial } from "three/webgpu";
+import type { Mesh } from "three/webgpu";
 import { session } from "../../game/session";
-import { palette } from "../palette";
-import { SLOPE } from "../projection";
 import { loadModel } from "./load-model";
+import { holdSkier } from "./meal";
 import { placeModel } from "./place-model";
+import { placeShadow, Shadow } from "./shadow";
 import { createSkierRig } from "./skier-rig";
+import { heldAt } from "./yeti-pose";
 
 const loading = loadModel("skier").then(createSkierRig);
-
-const shadowMaterial = new MeshBasicNodeMaterial({
-  color: palette.shadow,
-  transparent: true,
-  opacity: 0.35,
-  depthWrite: false,
-});
 
 const BLINKS_PER_SECOND = 8;
 
@@ -27,26 +21,23 @@ export function SkierModel() {
   useFrame((_, delta) => {
     const { skier, yeti } = session.run;
     const { z } = session.view.skier;
-    rig.update(skier, delta);
+    const isEaten = yeti.state === "eating";
+    rig.update(isEaten ? { ...skier, heading: 0, eatenSeconds: yeti.seconds } : skier, delta);
     placeModel(rig.root, 0, 0, z);
-    const isBlinking = Math.floor(skier.invulnerableSeconds * BLINKS_PER_SECOND * 2) % 2 === 1;
-    // The eating sprites of the yeti show the skier too.
-    rig.root.visible = yeti.state !== "eating" && !isBlinking;
+    if (isEaten) holdSkier(rig.root, heldAt(yeti.seconds));
+    else if (Math.floor(skier.invulnerableSeconds * BLINKS_PER_SECOND * 2) % 2 === 1) {
+      rig.root.visible = false;
+    }
 
-    const size = 1 / (1 + z * 0.25);
-    shadow.current?.scale.set(0.8 * size, 0.4 * size, 1);
+    if (!shadow.current) return;
+    placeShadow(shadow.current, 0, 0, z, 0.8);
+    // The yeti has its own.
+    shadow.current.visible = !isEaten;
   });
 
   return (
     <>
-      <mesh
-        ref={shadow}
-        material={shadowMaterial}
-        position={[0, Math.cos(SLOPE) * 0.05, Math.sin(SLOPE) * 0.05]}
-        rotation-x={SLOPE - Math.PI / 2}
-      >
-        <circleGeometry args={[1, 24]} />
-      </mesh>
+      <Shadow ref={shadow} />
       <primitive object={rig.root} />
     </>
   );

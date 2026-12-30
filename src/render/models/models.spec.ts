@@ -26,8 +26,17 @@ it("exports the parts that the game moves", () => {
   );
 });
 
+it("exports the parts of the yeti", () => {
+  const pairs = ["arm", "forearm", "leg", "shin"].flatMap((part) => [
+    `${part}-left`,
+    `${part}-right`,
+  ]);
+  const names = ["body", "head", "face", "jaw", "face-jaw", ...pairs].map((part) => `yeti-${part}`);
+  expect(objectNames("yeti")).toEqual(["yeti", ...names].sort());
+});
+
 it("exports the scenery as single objects", () => {
-  for (const name of modelNames.filter((name) => name !== "skier")) {
+  for (const name of modelNames.filter((name) => name !== "skier" && name !== "yeti")) {
     expect(objectNames(name)).toEqual([name]);
   }
 });

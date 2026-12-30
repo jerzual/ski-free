@@ -176,6 +176,8 @@ export const config = {
     /** Just above the top of the screen. It appears there, and is lost beyond. */
     spawnDistance: 18,
     catchDistance: 0.9,
-    eatSeconds: 3.6,
+    eatSeconds: 5.2,
+    /** During the meal, once the skier is swallowed. */
+    burpSeconds: 3.7,
   },
 } as const;

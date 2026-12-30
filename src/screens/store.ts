@@ -9,6 +9,8 @@ export interface Popup extends ScorePlace {
   side: "left" | "right";
 }
 
+export type Shout = "Ouch!" | "Burp!";
+
 /** Older popups make way for new ones. */
 const MAX_POPUPS = 6;
 
@@ -20,10 +22,9 @@ export interface UiState {
   popups: Popup[];
   addPopup(points: number, place: ScorePlace, side: Popup["side"]): void;
   removePopup(id: number): void;
-  /** Number of crashes to shout about: 0 when there is nothing to show. */
-  ouch: number;
-  shoutOuch(): void;
-  hideOuch(): void;
+  /** Noise made by a character in the centre. */
+  shout: { id: number; text: Shout } | null;
+  setShout(text: Shout | null): void;
   /** Whether to tell the player that the yeti gave up. */
   hasEscaped: boolean;
   setEscaped(hasEscaped: boolean): void;
@@ -42,10 +43,9 @@ export const useUiStore = create<UiState>()((set) => ({
       popups: [...popups, { id: nextId++, points, event, x, y, side }].slice(-MAX_POPUPS),
     })),
   removePopup: (id) => set(({ popups }) => ({ popups: popups.filter((p) => p.id !== id) })),
-  ouch: 0,
-  shoutOuch: () => set(({ ouch }) => ({ ouch: ouch + 1 })),
-  hideOuch: () => set({ ouch: 0 }),
+  shout: null,
+  setShout: (text) => set({ shout: text && { id: nextId++, text } }),
   hasEscaped: false,
   setEscaped: (hasEscaped) => set({ hasEscaped }),
-  clearMessages: () => set({ popups: [], ouch: 0, hasEscaped: false }),
+  clearMessages: () => set({ popups: [], shout: null, hasEscaped: false }),
 }));

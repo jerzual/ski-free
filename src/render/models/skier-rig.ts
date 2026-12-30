@@ -3,6 +3,7 @@ import type { Model } from "./load-model";
 import { addOutline } from "./model-material";
 import { slopeOrientation, uprightOrientation } from "./place-model";
 import { flipAngle, kneeAngle, type PoseInput, skierPose } from "./skier-pose";
+import { bitesAt } from "./yeti-pose";
 
 /** 0 stands straight out of the slope, 1 is vertical. */
 const UPRIGHT = 0.8;
@@ -36,6 +37,14 @@ const normal = new Vector3();
 const up = new Vector3();
 const side = new Vector3();
 
+/** What disappears with each bite of the yeti. */
+const EDIBLE = [
+  /^(head|face|hat-tip)$/,
+  /^(body|arm|forearm|pole)/,
+  /^(leg|shin)/,
+  /^(boot|ski)-/,
+] as const;
+
 /** Assembles the parts of a skier, and moves them to follow the state of the game. */
 export function createSkierRig({ parts }: Model) {
   const root = new Group();
@@ -52,6 +61,21 @@ export function createSkierRig({ parts }: Model) {
 
   const hips = parts.body!.position.y;
   const legLength = -parts["shin-left"]!.position.y - parts["boot-left"]!.position.y;
+  let bites = 0;
+  /** Hides the parts already eaten. Those attached to them must stay, so `visible` won't do. */
+  const showLeftovers = (taken: number) => {
+    if (taken === bites) return;
+    bites = taken;
+    for (const part of Object.values(parts)) {
+      const isEaten = EDIBLE.some((names, i) => i < taken && names.test(part.name));
+      const pieces = [part, ...part.children.filter(({ name }) => name === "outline")];
+      for (const { layers } of pieces) {
+        if (isEaten) layers.disableAll();
+        else layers.set(0);
+      }
+    }
+  };
+
   let pose: ReturnType<typeof skierPose> | null = null;
   let flip = 0;
   let lean = 0;
@@ -60,6 +84,7 @@ export function createSkierRig({ parts }: Model) {
   return {
     root,
     update(skier: PoseInput, delta: number) {
+      showLeftovers(skier.state === "eaten" ? bitesAt(skier.eatenSeconds ?? 0) : 0);
       facing.setFromAxisAngle(UP, skier.heading);
       slopeOrientation(0, slope);
       normal.copy(UP).applyQuaternion(slope);

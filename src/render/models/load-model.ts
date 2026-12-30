@@ -37,7 +37,7 @@ function bakeColour({ geometry, material }: Mesh): BufferGeometry {
 }
 
 /** Rebuilds a Blender object and its children, with one mesh per object. */
-function convert(gltf: GLTF, source: Object3D, parts: Model["parts"]): Object3D {
+function convert(gltf: GLTF, model: string, source: Object3D, parts: Model["parts"]): Object3D {
   // An object with several materials is loaded as one mesh per material, next to its children.
   const isPiece = (child: Object3D) => gltf.parser.associations.get(child)?.nodes === undefined;
   const pieces = source instanceof Mesh ? [source] : source.children.filter(isPiece);
@@ -45,12 +45,13 @@ function convert(gltf: GLTF, source: Object3D, parts: Model["parts"]): Object3D 
     pieces.length > 0
       ? new Mesh(mergeGeometries((pieces as Mesh[]).map(bakeColour)), modelMaterial)
       : new Group();
-  part.name = source.name;
+  // Names are unique in Blender: `yeti-head` is the `head` of the yeti.
+  part.name = source.name.replace(new RegExp(`^${model}-`), "");
   part.position.copy(source.position);
   parts[part.name] = part;
 
   for (const child of source.children) {
-    if (!pieces.includes(child as Mesh)) part.add(convert(gltf, child, parts));
+    if (!pieces.includes(child as Mesh)) part.add(convert(gltf, model, child, parts));
   }
   return part;
 }
@@ -61,7 +62,7 @@ export async function loadModel(name: string): Promise<Model> {
   if (!url) throw new Error(`No model named ${name}`);
   const gltf = await new GLTFLoader().loadAsync(url);
   const parts: Model["parts"] = {};
-  return { root: convert(gltf, gltf.scene.children[0]!, parts), parts };
+  return { root: convert(gltf, name, gltf.scene.children[0]!, parts), parts };
 }
 
 /** Loads a model made of a single object. */

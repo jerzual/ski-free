@@ -79,15 +79,19 @@
   }
 }
 
-/* Above the skier, who is always in the centre. */
-.ouch {
+/* Above the skier, who is always in the centre, or above the yeti. */
+.shout {
   position: absolute;
   bottom: calc(50% + 9vh);
   left: 50%;
-  animation: ouch 1.1s ease-out forwards;
+  animation: shout 1.1s ease-out forwards;
 }
 
-@keyframes ouch {
+.shout[data-tall] {
+  bottom: calc(50% + 14vh);
+}
+
+@keyframes shout {
   from {
     transform: translate(-50%, 40%) rotate(-8deg) scale(0.3);
   }

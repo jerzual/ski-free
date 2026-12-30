@@ -10,16 +10,21 @@ import { createRenderer } from "../../renderer";
 import { createToonMaterial } from "../../toon-material";
 import { loadModel } from "../load-model";
 import { addOutline } from "../model-material";
+import { holdSkier, placeHat } from "../meal";
 import type { PoseInput } from "../skier-pose";
 import { createSkierRig } from "../skier-rig";
+import { heldAt } from "../yeti-pose";
+import { createYetiRig } from "../yeti-rig";
 
 export type SkierAction = "ski" | "tuck" | "jump" | "trick" | "crash";
+export type YetiAction = "run" | "eat";
 
 export interface ViewerProps {
   model: string;
   /** In radians. */
   angle: number;
   action: SkierAction;
+  yetiAction: YetiAction;
   hasOutline: boolean;
   hasSnow: boolean;
   /** Distance of the camera, in units. */
@@ -28,6 +33,7 @@ export interface ViewerProps {
   cameraKey: number;
 }
 
+const { eatSeconds } = config.yeti;
 const ground = createToonMaterial(palette.snow);
 ground.side = DoubleSide;
 
@@ -94,6 +100,56 @@ function Skier({ angle, action, hasOutline }: ViewerProps) {
   return <Show object={rig.root} />;
 }
 
+const yetiLoading = Promise.all([
+  loadModel("yeti").then(createYetiRig),
+  loadModel("hat").then(({ root }) => {
+    addOutline(root);
+    return new Group().add(root);
+  }),
+]);
+
+/** With the skier, for the meal. */
+function YetiAndSkier({ angle, yetiAction, hasOutline }: ViewerProps) {
+  const [yeti, hat] = use(yetiLoading);
+  const skier = use(skierLoading);
+  useFrame(({ clock }, delta) => {
+    const isEating = yetiAction === "eat";
+    // A pause between two meals.
+    const seconds = isEating ? clock.elapsedTime % (eatSeconds + 1) : clock.elapsedTime;
+    yeti.update({ state: isEating ? "eating" : "chasing", seconds }, angle, delta);
+    skier.root.visible = isEating;
+    hat.visible = false;
+    if (isEating) {
+      skier.update({ ...skierState("ski", 0, 0), state: "eaten", eatenSeconds: seconds }, delta);
+      placeOnGround(skier.root);
+      holdSkier(skier.root, heldAt(seconds));
+      placeHat(hat, seconds);
+    }
+    for (const root of [yeti.root, skier.root, hat]) showOutline(root, hasOutline);
+  });
+  // The skier is also shown alone: put them back on the ground.
+  useEffect(
+    () => () => {
+      placeOnGround(skier.root);
+      skier.root.visible = true;
+    },
+    [skier],
+  );
+  return (
+    <>
+      <Show object={yeti.root} />
+      <Show object={skier.root} />
+      <Show object={hat} />
+    </>
+  );
+}
+
+function placeOnGround(object: Object3D) {
+  object.position.set(0, 0, 0);
+  object.rotation.set(0, 0, 0);
+  object.scale.setScalar(1);
+}
+
 function Scenery({ model: name, angle, hasOutline }: ViewerProps) {
   const root = use(loadScenery(name));
   useFrame(() => showOutline(root, hasOutline));
@@ -130,7 +186,11 @@ export function Viewer(props: ViewerProps) {
         </mesh>
       )}
       <Suspense fallback={null}>
-        {props.model === "skier" ? <Skier {...props} /> : <Scenery key={props.model} {...props} />}
+        {props.model === "skier" && <Skier {...props} />}
+        {props.model === "yeti" && <YetiAndSkier {...props} />}
+        {props.model !== "skier" && props.model !== "yeti" && (
+          <Scenery key={props.model} {...props} />
+        )}
       </Suspense>
     </Canvas>
   );

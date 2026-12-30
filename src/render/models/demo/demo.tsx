@@ -4,7 +4,7 @@ import { Button, Card } from "../../../ui";
 import { modelNames } from "../load-model";
 import { isOutlined } from "../model-material";
 import "./demo.css";
-import { type SkierAction, Viewer } from "./viewer";
+import { type SkierAction, Viewer, type YetiAction } from "./viewer";
 
 /** `tree-small-2` is a variant of `tree-small`. */
 const families = new Map<string, string[]>();
@@ -14,6 +14,7 @@ for (const name of modelNames) {
 }
 
 const ACTIONS: SkierAction[] = ["ski", "tuck", "jump", "trick", "crash"];
+const YETI_ACTIONS: YetiAction[] = ["run", "eat"];
 const CLOSE = 11;
 const { cameraDistance } = config.framing;
 
@@ -75,6 +76,7 @@ export function Demo() {
   const [variant, setVariant] = useState("skier");
   const [degrees, setDegrees] = useState(0);
   const [action, setAction] = useState<SkierAction>("ski");
+  const [yetiAction, setYetiAction] = useState<YetiAction>("run");
   const [hasOutline, setOutline] = useState(true);
   const [hasSnow, setSnow] = useState(true);
   const [distance, setDistance] = useState(CLOSE);
@@ -89,6 +91,7 @@ export function Demo() {
         model={variant}
         angle={(degrees * Math.PI) / 180}
         action={action}
+        yetiAction={yetiAction}
         hasOutline={hasOutline}
         hasSnow={hasSnow}
         distance={distance}
@@ -120,6 +123,14 @@ export function Demo() {
             values={ACTIONS}
             value={action}
             onChange={setAction}
+          />
+        )}
+        {family === "yeti" && (
+          <Choice<YetiAction>
+            label="Action"
+            values={YETI_ACTIONS}
+            value={yetiAction}
+            onChange={setYetiAction}
           />
         )}
         <label>

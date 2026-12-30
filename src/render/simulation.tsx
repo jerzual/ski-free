@@ -12,13 +12,14 @@ import { growMountain } from "./projection";
 const STATS_INTERVAL_SECONDS = 0.1;
 
 function announce(event: RunEvent) {
-  const { addPopup, setEscaped, shoutOuch } = useUiStore.getState();
+  const { addPopup, setEscaped, setShout } = useUiStore.getState();
   if (event.type === "score") {
     // The reason goes on the other side of the skier, so it never covers the points.
     const side = event.place.x > session.run.skier.x ? "left" : "right";
     addPopup(event.points, event.place, side);
   }
-  if (event.type === "crash") shoutOuch();
+  if (event.type === "crash") setShout("Ouch!");
+  if (event.type === "burp") setShout("Burp!");
   if (event.type === "yetiLeaves") setEscaped(true);
   if (event.type === "yetiComes") setEscaped(false);
 }

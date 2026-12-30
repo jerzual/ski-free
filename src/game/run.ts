@@ -17,7 +17,7 @@ import { createYeti, stepYeti, type Yeti, type YetiEvent } from "./yeti";
 
 export type RunEvent =
   | { type: "score"; place: ScorePlace; points: number }
-  | { type: "crash" | YetiEvent };
+  | { type: "crash" | "burp" | YetiEvent };
 
 export interface Run {
   readonly skier: Skier;
@@ -52,6 +52,10 @@ export function createRun(seed: string): Run {
     step(input) {
       const events: RunEvent[] = [];
       if (skier.state === "eaten") {
+        const { burpSeconds } = config.yeti;
+        if (yeti.seconds < burpSeconds && yeti.seconds + dt >= burpSeconds) {
+          events.push({ type: "burp" });
+        }
         yeti.seconds += dt;
         this.isOver = yeti.seconds >= config.yeti.eatSeconds;
         return events;
