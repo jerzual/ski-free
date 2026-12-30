@@ -5,6 +5,8 @@ import type { ScorePlace } from "../game/scoring";
 export interface Popup extends ScorePlace {
   id: number;
   points: number;
+  /** Side of the skier where the reason is shown. */
+  side: "left" | "right";
 }
 
 /** Older popups make way for new ones. */
@@ -16,7 +18,7 @@ export interface UiState {
   setInputDevice(device: InputDevice): void;
   /** Points shown where they were scored on the slope. */
   popups: Popup[];
-  addPopup(points: number, place: ScorePlace): void;
+  addPopup(points: number, place: ScorePlace, side: Popup["side"]): void;
   removePopup(id: number): void;
   /** Whether to tell the player that the yeti gave up. */
   hasEscaped: boolean;
@@ -31,9 +33,9 @@ export const useUiStore = create<UiState>()((set) => ({
   inputDevice: "mouse",
   setInputDevice: (inputDevice) => set({ inputDevice }),
   popups: [],
-  addPopup: (points, { event, x, y }) =>
+  addPopup: (points, { event, x, y }, side) =>
     set(({ popups }) => ({
-      popups: [...popups, { id: nextId++, points, event, x, y }].slice(-MAX_POPUPS),
+      popups: [...popups, { id: nextId++, points, event, x, y, side }].slice(-MAX_POPUPS),
     })),
   removePopup: (id) => set(({ popups }) => ({ popups: popups.filter((p) => p.id !== id) })),
   hasEscaped: false,

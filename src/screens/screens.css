@@ -45,6 +45,40 @@
   left: 0;
 }
 
+/* The skier is always in the centre. The newest reason is the closest, older ones move up. */
+.reasons {
+  position: absolute;
+  bottom: 50%;
+  display: grid;
+}
+
+.reasons[data-side="left"] {
+  right: calc(50% + max(2.25rem, 4vh));
+  justify-items: end;
+}
+
+.reasons[data-side="right"] {
+  left: calc(50% + max(2.25rem, 4vh));
+}
+
+/* As long as the points, which remove it when they are gone. */
+.reason {
+  animation: reason 1.2s ease-out forwards;
+}
+
+@keyframes reason {
+  from {
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 .escaped {
   margin: 0;
   animation: escaped 2.5s ease-in forwards;
