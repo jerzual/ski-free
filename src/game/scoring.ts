@@ -71,6 +71,8 @@ export function findPassed(
 
     if (effect === "gate" && distance < halfWidth) {
       events.push({ event: "gate", x: object.x, y: object.y });
+    } else if (effect === "solid" && distance < halfWidth + SKIER_HALF_WIDTH && skier.z >= height) {
+      events.push({ event: "hop", x: object.x, y: object.y });
     } else if (
       effect === "solid" &&
       distance < halfWidth + SKIER_HALF_WIDTH + nearMissDistance &&

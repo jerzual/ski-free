@@ -71,6 +71,8 @@ export const config = {
     nearMissMinSpeed: 6,
     events: {
       nearMiss: { points: 10, reliefSeconds: 1 },
+      /** Flying over a rock or a stump. */
+      hop: { points: 20, reliefSeconds: 2 },
       gate: { points: 25, reliefSeconds: 4 },
       jump: { points: 50, reliefSeconds: 6 },
       trick: { points: 100, reliefSeconds: 10 },

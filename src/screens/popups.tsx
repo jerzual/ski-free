@@ -6,10 +6,11 @@ import { OutlinedText, ScorePopup } from "../ui";
 import { type Popup, useUiStore } from "./store";
 
 /** Height above the snow, in units: beside a tree, between the signs, over the skier's head. */
-const LIFT: Record<ScoreEvent, number> = { nearMiss: 1.5, gate: 1, jump: 2.5, trick: 2.5 };
+const LIFT: Record<ScoreEvent, number> = { nearMiss: 1.5, hop: 1, gate: 1, jump: 2.5, trick: 2.5 };
 
 const REASONS: Record<ScoreEvent, string> = {
   nearMiss: "Close one!",
+  hop: "Hop!",
   gate: "Gate!",
   jump: "Air time!",
   trick: "Sick trick!",

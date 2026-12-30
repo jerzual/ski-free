@@ -60,8 +60,17 @@ describe("findPassed", () => {
     );
   });
 
-  it("does not score a rock flown over, nor objects not passed yet", () => {
-    expect(findPassed(createScoring(), { ...skier, z: 1 }, 4.9, [object("rock", 0)])).toEqual([]);
+  it("scores rocks and stumps flown over, but not next to", () => {
+    const flying = { ...skier, z: 1 };
+    const over = [object("rock", 0), object("stump", 0.5)];
+    expect(findPassed(createScoring(), flying, 4.9, over)).toMatchObject([
+      { event: "hop" },
+      { event: "hop" },
+    ]);
+    expect(findPassed(createScoring(), flying, 4.9, [object("rock", 1)])).toEqual([]);
+  });
+
+  it("does not score objects not passed yet", () => {
     expect(findPassed(createScoring(), { ...skier, y: 4.8 }, 4.7, [object("gate", 0)])).toEqual([]);
   });
 
