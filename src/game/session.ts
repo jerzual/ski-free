@@ -41,9 +41,15 @@ export function createSession(seed: string) {
     maxFrameSeconds,
   );
 
+  /** Progress of the frame between the last two steps, from 0 to 1. */
+  let stepProgress = 1;
+
   return {
     steering,
     view,
+    get stepProgress() {
+      return stepProgress;
+    },
     get run() {
       return run;
     },
@@ -58,6 +64,7 @@ export function createSession(seed: string) {
     update(frameSeconds: number): RunEvent[] {
       events = [];
       const progress = advance(frameSeconds);
+      stepProgress = progress;
       interpolate(view.skier, previous.skier, position(run.skier), progress);
       interpolate(view.yeti, previous.yeti, position(run.yeti), progress);
       return events;

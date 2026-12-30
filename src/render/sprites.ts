@@ -22,7 +22,7 @@ export interface Sprite {
 /** The sprites are not in the repository: this is empty on a fresh clone. */
 const files = import.meta.glob<string>(
   [
-    "/assets/sprites/characters/{skier,yeti}/*.png",
+    "/assets/sprites/characters/{skier,yeti,beginner,snowboarder}/*.png",
     "/assets/sprites/objects/{trees,rocks,snow,jumps}/*.png",
     "/assets/sprites/objects/signs/arrow-*.png",
   ],

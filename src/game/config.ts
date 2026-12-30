@@ -89,6 +89,43 @@ export const config = {
       trick: { points: 100, reliefSeconds: 10 },
     },
   },
+  /** The other people on the slope. */
+  npcs: {
+    startDistance: 500,
+    /** They are forgotten this far from the skier, off the screen. */
+    despawnDistance: 24,
+    despawnHalfWidth: 40,
+    /** Slow and all over the place. Appears below the screen, for the skier to catch up with. */
+    beginner: {
+      speed: 3.5,
+      maxTurnDegrees: 75,
+      turnRate: 4,
+      /** Shortest and longest time before another direction. */
+      turnSeconds: [0.5, 1.6],
+      /** Number of directions looked at, to pick the clearest: 1 is blind. */
+      foresight: 1,
+      tumbleSeconds: 2,
+      /** Average time before another one appears, and how many at once. */
+      averageSeconds: 5,
+      limit: 2,
+      /** From the skier: positive is downhill. */
+      spawnOffset: 17,
+      spawnHalfWidth: 10,
+    },
+    /** Much faster than the skier. Comes from behind. */
+    snowboarder: {
+      speed: 17,
+      maxTurnDegrees: 45,
+      turnRate: 7,
+      turnSeconds: [0.35, 0.9],
+      foresight: 4,
+      tumbleSeconds: 0.8,
+      averageSeconds: 9,
+      limit: 1,
+      spawnOffset: -18,
+      spawnHalfWidth: 7,
+    },
+  },
   yeti: {
     graceSeconds: 20,
     rampSeconds: 60,

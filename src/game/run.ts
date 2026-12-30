@@ -1,5 +1,6 @@
 import { collide } from "./collisions";
 import { config } from "./config";
+import { createNpcs, type Npc } from "./npcs";
 import { createRng } from "./rng";
 import {
   addScore,
@@ -23,6 +24,7 @@ export interface Run {
   readonly world: World;
   readonly scoring: Scoring;
   readonly yeti: Yeti;
+  readonly npcs: readonly Npc[];
   /** True once the skier has been eaten, and the yeti has finished its meal. */
   isOver: boolean;
   /** Advances by one fixed step. The same seed and inputs always give the same run. */
@@ -35,8 +37,9 @@ export function createRun(seed: string): Run {
   const world = createWorld(seed);
   const scoring = createScoring();
   const yeti = createYeti();
-  // A stream of its own, so the yeti never changes the terrain.
+  // Streams of their own, so that nobody changes the terrain.
   const yetiRng = createRng(seed, "yeti");
+  const npcs = createNpcs(createRng(seed, "npcs"));
   world.update(skier.x, skier.y);
 
   return {
@@ -44,6 +47,7 @@ export function createRun(seed: string): Run {
     world,
     scoring,
     yeti,
+    npcs: npcs.list,
     isOver: false,
     step(input) {
       const events: RunEvent[] = [];
@@ -68,6 +72,8 @@ export function createRun(seed: string): Run {
 
       world.update(skier.x, skier.y);
       collide(skier, world.objects);
+      npcs.step(skier, world.objects, dt);
+      npcs.collide(skier);
 
       if (skier.state !== "crashed") {
         for (const place of findPassed(scoring, skier, previousY, world.objects)) addEvent(place);

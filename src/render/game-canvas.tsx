@@ -1,6 +1,7 @@
 import { Canvas } from "@react-three/fiber";
 import { config } from "../game/config";
 import { Mountain } from "./mountain";
+import { NpcSprites } from "./npc-sprites";
 import { palette } from "./palette";
 import { CAMERA_POSITION } from "./projection";
 import { createRenderer } from "./renderer";
@@ -25,6 +26,7 @@ export function GameCanvas() {
       <Mountain />
       <SkiTracks />
       <WorldObjects />
+      <NpcSprites />
       <SkierSprite />
       <YetiSprite />
       {hasStats && <Stats />}
