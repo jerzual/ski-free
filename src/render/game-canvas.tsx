@@ -6,6 +6,7 @@ import { CAMERA_POSITION } from "./projection";
 import { createRenderer } from "./renderer";
 import { Scenery } from "./scenery";
 import { Simulation } from "./simulation";
+import { SkiTracks } from "./ski-tracks";
 import { SkierSprite } from "./skier-sprite";
 import { YetiSprite } from "./yeti-sprite";
 import { WorldObjects } from "./world-objects";
@@ -21,6 +22,7 @@ export function GameCanvas() {
       <Simulation />
       <Scenery />
       <Mountain />
+      <SkiTracks />
       <WorldObjects />
       <SkierSprite />
       <YetiSprite />
