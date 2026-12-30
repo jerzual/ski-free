@@ -89,15 +89,17 @@ export const config = {
       trick: { points: 100, reliefSeconds: 10 },
     },
   },
-  /** The other people on the slope. */
+  /** The other people on the slope, and a dog. */
   npcs: {
-    startDistance: 500,
     /** They are forgotten this far from the skier, off the screen. */
     despawnDistance: 24,
     despawnHalfWidth: 40,
     /** Slow and all over the place. Appears below the screen, for the skier to catch up with. */
     beginner: {
+      /** Distance of the skier from which they may appear. */
+      startDistance: 500,
       speed: 3.5,
+      minTurnDegrees: 0,
       maxTurnDegrees: 75,
       turnRate: 4,
       /** Shortest and longest time before another direction. */
@@ -108,13 +110,19 @@ export const config = {
       /** Average time before another one appears, and how many at once. */
       averageSeconds: 5,
       limit: 2,
+      /** How many during a whole run. */
+      runLimit: Infinity,
+      /** A skier above this height passes over them. */
+      height: 1.2,
       /** From the skier: positive is downhill. */
       spawnOffset: 17,
       spawnHalfWidth: 10,
     },
     /** Much faster than the skier. Comes from behind. */
     snowboarder: {
+      startDistance: 1000,
       speed: 17,
+      minTurnDegrees: 0,
       maxTurnDegrees: 45,
       turnRate: 7,
       turnSeconds: [0.35, 0.9],
@@ -122,9 +130,31 @@ export const config = {
       tumbleSeconds: 0.8,
       averageSeconds: 9,
       limit: 1,
+      runLimit: Infinity,
+      height: 1.2,
       spawnOffset: -18,
       spawnHalfWidth: 7,
     },
+    /** A rare sight, once per run at most. Wanders across the slope, and stops to bark. */
+    dog: {
+      startDistance: 1500,
+      speed: 1.6,
+      minTurnDegrees: 70,
+      maxTurnDegrees: 88,
+      turnRate: 6,
+      turnSeconds: [1.5, 3.5],
+      foresight: 4,
+      tumbleSeconds: 2,
+      averageSeconds: 240,
+      limit: 1,
+      runLimit: 1,
+      /** Low enough for the jump button. */
+      height: 0.5,
+      spawnOffset: 17,
+      spawnHalfWidth: 6,
+    },
+    /** The dog barks at a skier this close. */
+    barkDistance: 7,
   },
   yeti: {
     graceSeconds: 20,
