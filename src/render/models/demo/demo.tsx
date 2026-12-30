@@ -2,6 +2,7 @@ import { type ReactNode, useState } from "react";
 import { config } from "../../../game/config";
 import { Button, Card } from "../../../ui";
 import { modelNames } from "../load-model";
+import { isOutlined } from "../model-material";
 import "./demo.css";
 import { type SkierAction, Viewer } from "./viewer";
 
@@ -101,7 +102,7 @@ export function Demo() {
           onChange={(name) => {
             setFamily(name);
             setVariant(families.get(name)![0]!);
-            setOutline(name === "skier");
+            setOutline(isOutlined(name));
             setDegrees(0);
           }}
         />

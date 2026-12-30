@@ -20,7 +20,4 @@ export const palette = {
     { lit: "#a2b0d2", shaded: "#8b9ac2", snowLit: "#e9edf8", snowShaded: "#c0cae6" },
     { lit: "#7f98b0", shaded: "#6b839f", snowLit: "#d7e1ee", snowShaded: "#aebdd4" },
   ],
-
-  /** Trees and rocks lose some colour. What can be scored with keeps it, to be spotted easily. */
-  scenerySaturation: 0.6,
 } as const;

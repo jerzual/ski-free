@@ -1,6 +1,6 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, use, useEffect } from "react";
+import { Suspense, use, useEffect, useLayoutEffect, useRef } from "react";
 import { Color, DoubleSide, Group, type Object3D } from "three/webgpu";
 import { config } from "../../../game/config";
 import { Lights } from "../../lights";
@@ -62,6 +62,16 @@ function loadScenery(name: string) {
   return loading;
 }
 
+/** Models are used again after being hidden, which `<primitive>` doesn't support. */
+function Show({ object }: { object: Object3D }) {
+  const parent = useRef<Group>(null);
+  useLayoutEffect(() => {
+    parent.current?.add(object);
+    return () => void object.removeFromParent();
+  }, [object]);
+  return <group ref={parent} />;
+}
+
 function showOutline(root: Object3D, isVisible: boolean) {
   root.traverse((object) => {
     if (object.name === "outline") object.visible = isVisible;
@@ -74,13 +84,17 @@ function Skier({ angle, action, hasOutline }: ViewerProps) {
     rig.update(skierState(action, angle, clock.elapsedTime), delta);
     showOutline(rig.root, hasOutline);
   });
-  return <primitive object={rig.root} />;
+  return <Show object={rig.root} />;
 }
 
 function Scenery({ model: name, angle, hasOutline }: ViewerProps) {
   const root = use(loadScenery(name));
   useFrame(() => showOutline(root, hasOutline));
-  return <primitive object={root} rotation-y={angle} />;
+  return (
+    <group rotation-y={angle}>
+      <Show object={root} />
+    </group>
+  );
 }
 
 function Camera({ distance, cameraKey }: ViewerProps) {

@@ -1,7 +1,7 @@
-import { DynamicDrawUsage, InstancedMesh, Object3D } from "three/webgpu";
+import { DynamicDrawUsage, Group, InstancedMesh, Object3D } from "three/webgpu";
 import { project } from "../projection";
 import { loadGeometry } from "./load-model";
-import { modelMaterial } from "./model-material";
+import { createOutline, isOutlined, modelMaterial, outlineMaterial } from "./model-material";
 import { placeModel } from "./place-model";
 
 /** More than the number of objects of one kind around the skier. */
@@ -12,16 +12,24 @@ const point = { x: 0, y: 0, z: 0, turn: 0 };
 
 /** Draws all the copies of a model at once. They are cleared and added again in every frame. */
 async function createInstances(name: string) {
-  const mesh = new InstancedMesh(await loadGeometry(name), modelMaterial, CAPACITY);
+  const geometry = await loadGeometry(name);
+  const mesh = new InstancedMesh(geometry, modelMaterial, CAPACITY);
+  const meshes: InstancedMesh[] = [mesh];
+  if (isOutlined(name)) {
+    meshes.push(new InstancedMesh(createOutline(geometry), outlineMaterial, CAPACITY));
+  }
   mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-  // Copies are all around, so there is nothing to gain from checking whether it is on screen.
-  mesh.frustumCulled = false;
-  mesh.count = 0;
+  for (const each of meshes) {
+    each.instanceMatrix = mesh.instanceMatrix;
+    // Copies are all around, so there is nothing to gain from checking whether it is on screen.
+    each.frustumCulled = false;
+    each.count = 0;
+  }
 
   return {
-    mesh,
+    root: new Group().add(...meshes),
     clear() {
-      mesh.count = 0;
+      for (const each of meshes) each.count = 0;
     },
     /** Stands a copy on the slope. `angle` turns it around itself. */
     add(dx: number, dy: number, angle: number) {
@@ -29,7 +37,8 @@ async function createInstances(name: string) {
       if (!placeholder.visible || mesh.count === CAPACITY) return;
       placeholder.rotation.y = project(dx, dy, point).turn + angle;
       placeholder.updateMatrix();
-      mesh.setMatrixAt(mesh.count++, placeholder.matrix);
+      mesh.setMatrixAt(mesh.count, placeholder.matrix);
+      for (const each of meshes) each.count++;
       mesh.instanceMatrix.needsUpdate = true;
     },
   };

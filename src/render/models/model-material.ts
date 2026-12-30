@@ -1,7 +1,6 @@
-import { attribute, positionLocal } from "three/tsl";
 import {
   BackSide,
-  type BufferGeometry,
+  BufferGeometry,
   Float32BufferAttribute,
   Mesh,
   MeshBasicNodeMaterial,
@@ -18,16 +17,16 @@ modelMaterial.vertexColors = true;
 /** In units. */
 const OUTLINE_WIDTH = 0.045;
 
-const outlineMaterial = new MeshBasicNodeMaterial({ color: palette.outline, side: BackSide });
-outlineMaterial.positionNode = positionLocal.add(
-  attribute<"vec3">("outward", "vec3").mul(OUTLINE_WIDTH),
-);
+export const outlineMaterial = new MeshBasicNodeMaterial({
+  color: palette.outline,
+  side: BackSide,
+});
 
 /**
- * Direction in which each corner moves to grow the shape by one unit on all sides. Faces have hard
- * edges, so their own normals would tear the outline apart at the corners.
+ * A slightly larger copy of a shape, to draw behind it. Faces have hard edges, so moving them along
+ * their own normals would tear the outline apart at the corners: each corner moves as a whole.
  */
-export function addOutward(geometry: BufferGeometry): void {
+export function createOutline(geometry: BufferGeometry): BufferGeometry {
   const positions = geometry.getAttribute("position");
   const normals = geometry.getAttribute("normal");
   const key = (v: Vector3) =>
@@ -54,14 +53,21 @@ export function addOutward(geometry: BufferGeometry): void {
     const spread = all.reduce((sum, normal) => sum + normal.dot(outward), 0) / all.length;
     outwards.set(corner, outward.divideScalar(Math.max(0.5, spread)));
   }
-  geometry.setAttribute(
-    "outward",
-    new Float32BufferAttribute(
-      keys.flatMap((corner) => outwards.get(corner)!.toArray()),
-      3,
-    ),
+
+  const corner = new Vector3();
+  const grown = keys.flatMap((name, i) =>
+    corner
+      .fromBufferAttribute(positions, i)
+      .addScaledVector(outwards.get(name)!, OUTLINE_WIDTH)
+      .toArray(),
   );
+  const outline = new BufferGeometry();
+  outline.setAttribute("position", new Float32BufferAttribute(grown, 3));
+  return outline;
 }
+
+/** What can be scored with is outlined like the characters, to be spotted early. */
+export const isOutlined = (model: string) => /^(skier|gate|ramp)/.test(model);
 
 /** Small or thin parts, that an outline would turn into dark blobs. */
 const WITHOUT_OUTLINE = /^(pole|face)/;
@@ -73,8 +79,7 @@ export function addOutline(root: Object3D): void {
     if (object instanceof Mesh && !WITHOUT_OUTLINE.test(object.name)) meshes.push(object);
   });
   for (const mesh of meshes) {
-    addOutward(mesh.geometry);
-    const outline = new Mesh(mesh.geometry, outlineMaterial);
+    const outline = new Mesh(createOutline(mesh.geometry), outlineMaterial);
     outline.name = "outline";
     mesh.add(outline);
   }
