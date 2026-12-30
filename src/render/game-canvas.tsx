@@ -8,6 +8,7 @@ import { Scenery } from "./scenery";
 import { Simulation } from "./simulation";
 import { SkiTracks } from "./ski-tracks";
 import { SkierSprite } from "./skier-sprite";
+import { hasStats, Stats } from "./stats";
 import { YetiSprite } from "./yeti-sprite";
 import { WorldObjects } from "./world-objects";
 
@@ -26,6 +27,7 @@ export function GameCanvas() {
       <WorldObjects />
       <SkierSprite />
       <YetiSprite />
+      {hasStats && <Stats />}
     </Canvas>
   );
 }
