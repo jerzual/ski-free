@@ -1,9 +1,15 @@
 import { Object3D, PerspectiveCamera, Vector3 } from "three";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { config } from "../game/config";
 import { headingFromScreen } from "../game/input/heading";
 import { placeSprite } from "./place-sprite";
-import { CAMERA_POSITION, project, projectToScreen } from "./projection";
+import {
+  CAMERA_POSITION,
+  getMountainRadius,
+  growMountain,
+  project,
+  projectToScreen,
+} from "./projection";
 
 const camera = new PerspectiveCamera(config.framing.cameraFovDegrees, 16 / 9, 0.1, 200);
 camera.position.set(...CAMERA_POSITION);
@@ -27,6 +33,21 @@ function halfWidth(minY: number, maxY: number) {
   }
   return width;
 }
+
+afterEach(() => growMountain(0));
+
+it("grows the mountain during a run, and leaves some sky", () => {
+  const widths = [0, 1000, 1e6].map((distance) => {
+    growMountain(distance);
+    return halfWidth(0.9, 1);
+  });
+  expect(widths).toEqual([...widths].sort((a, b) => a - b));
+  expect(widths[2]!).toBeLessThan(0.95);
+  expect(getMountainRadius()).toBeCloseTo(config.framing.maxMountainRadius);
+  // The skier must stay in the centre, and see as far ahead.
+  expect(toScreen(0, 0).y).toBeCloseTo(0);
+  expect(toScreen(0, 12).y).toBeGreaterThan(-1);
+});
 
 describe("framing", () => {
   it("keeps the skier in the centre of the screen", () => {

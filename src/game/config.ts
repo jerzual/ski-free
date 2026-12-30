@@ -12,6 +12,10 @@ export const config = {
   framing: {
     /** Radius of the cone at the skier's height. Larger leaves less sky on the sides. */
     mountainRadius: 28,
+    /** The mountain slowly swells during a run, up to this radius: more slope, less sky. */
+    maxMountainRadius: 35,
+    /** About 63% of the growth is done after this distance. */
+    growthDistance: 1000,
     /** Steepness of the flank, from the horizontal. */
     slopeDegrees: 55,
     /** Far away with a narrow field of view, to keep perspective distortion low. */

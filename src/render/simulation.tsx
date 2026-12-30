@@ -7,6 +7,7 @@ import { session } from "../game/session";
 import { useGameStore } from "../game/store";
 import { confirmMenu, moveMenuFocus } from "../screens/menu-focus";
 import { useUiStore } from "../screens/store";
+import { growMountain } from "./projection";
 
 const STATS_INTERVAL_SECONDS = 0.1;
 
@@ -96,6 +97,7 @@ export function Simulation() {
       useUiStore.getState().clearMessages();
     }
     for (const event of session.update(delta)) announce(event);
+    growMountain(session.view.skier.y);
 
     statsAge.current += delta;
     if (statsAge.current >= STATS_INTERVAL_SECONDS || session.run.isOver) {

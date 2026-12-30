@@ -2,7 +2,7 @@ import { config } from "../game/config";
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
-const { mountainRadius, cameraDistance, cameraFovDegrees } = config.framing;
+const { cameraDistance, cameraFovDegrees } = config.framing;
 
 export const CAMERA_ELEVATION = radians(config.framing.cameraElevationDegrees);
 
@@ -22,6 +22,17 @@ export interface Projected {
   z: number;
   /** Angle around the mountain: 0 faces the camera. */
   turn: number;
+}
+
+/** Radius of the cone at the skier's height, which grows during a run. */
+let mountainRadius: number = config.framing.mountainRadius;
+
+export const getMountainRadius = () => mountainRadius;
+
+/** Grows the mountain with the distance covered: fast enough to matter, too slow to be noticed. */
+export function growMountain(distance: number): void {
+  const { mountainRadius: start, maxMountainRadius: end, growthDistance } = config.framing;
+  mountainRadius = end - (end - start) * Math.exp(-Math.max(0, distance) / growthDistance);
 }
 
 /** The cone gets wider downhill. */

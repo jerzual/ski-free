@@ -10,7 +10,6 @@ import {
   smoothstep,
   step,
   uniform,
-  uv,
   vec2,
 } from "three/tsl";
 import { type Node, Vector2 } from "three/webgpu";
@@ -60,12 +59,12 @@ function specks(slope: Node<"vec2">) {
 }
 
 /**
- * Cel-shaded snow whose pattern scrolls with the skier. The mesh never moves: `scrollTo` slides
+ * Cel-shaded snow whose pattern scrolls with the skier. `position` is the place on the slope. The mesh never moves: `scrollTo` slides
  * the pattern, and wraps it so long runs don't lose precision.
  */
-export function createSnowMaterial() {
+export function createSnowMaterial(position: Node<"vec2">) {
   const scroll = uniform(new Vector2());
-  const slope = uv().add(scroll);
+  const slope = position.add(scroll);
 
   const snow = mix(color(palette.snow), color(palette.snowShade), patches(slope));
   const ground = mix(snow, color(palette.snowSpeck), specks(slope));
