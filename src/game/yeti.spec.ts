@@ -44,13 +44,20 @@ describe("chase", () => {
       const event = stepYeti(chaser, prey, scoring, createRng("chase"), dt);
       if (event) return { event, scoring, prey };
     }
-    throw new Error("The chase never ended");
+    return { event: null, scoring, prey };
   }
 
   it("can be escaped at full speed, which halves the hunger", () => {
     const { event, scoring } = chase(config.skier.maxSpeed);
     expect(event).toBe("yetiLeaves");
     expect(scoring.hungerSeconds).toBe(30);
+  });
+
+  it("never gives up while it can be seen", () => {
+    const yetiSpeed = config.skier.maxSpeed * config.yeti.speedRatio;
+    const closeBehind = { y: 5 - config.yeti.spawnDistance };
+    expect(chase(yetiSpeed, closeBehind).event).toBeNull();
+    expect(chase(yetiSpeed + 1, closeBehind).event).toBe("yetiLeaves");
   });
 
   it("catches a skier who stops", () => {
@@ -64,6 +71,6 @@ describe("chase", () => {
   });
 
   it("can't catch a skier in the air", () => {
-    expect(chase(0, {}, { z: 2 }).event).toBe("yetiLeaves");
+    expect(chase(0, {}, { z: 2 }).event).toBeNull();
   });
 });

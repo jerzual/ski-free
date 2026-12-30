@@ -67,6 +67,10 @@ describe("framing", () => {
     expect(halfWidth(-1, -0.9)).toBeGreaterThan(1);
   });
 
+  it("hides the yeti where it appears and where it is lost", () => {
+    expect(toScreen(0, -config.yeti.spawnDistance).y).toBeGreaterThan(1);
+  });
+
   it("shows at least 12 units ahead of the skier", () => {
     expect(toScreen(0, 12).y).toBeGreaterThan(-1);
   });

@@ -4,7 +4,7 @@ import type { Scoring } from "./scoring";
 import type { Skier } from "./skier";
 
 export interface Yeti {
-  state: "away" | "chasing" | "leaving" | "eating";
+  state: "away" | "chasing" | "eating";
   x: number;
   y: number;
   /** Time spent in the current state. */
@@ -55,7 +55,7 @@ export function stepYeti(
   rng: Rng,
   dt: number,
 ): YetiEvent | null {
-  const { spawnDistance, catchDistance, chaseSeconds, speedRatio, speedGrowthPerChase } =
+  const { spawnDistance, catchDistance, minChaseSeconds, speedRatio, speedGrowthPerChase } =
     config.yeti;
   const { graceSeconds, rampSeconds, impatienceSeconds } = config.yeti;
   yeti.seconds += dt;
@@ -78,30 +78,27 @@ export function stepYeti(
   const dy = skier.y - yeti.y;
   const distance = Math.hypot(dx, dy);
 
-  if (yeti.state === "chasing") {
-    // The skier can't be caught in mid-air.
-    if (distance < catchDistance && skier.z < 1) {
-      enter(yeti, "eating");
-      yeti.x = skier.x;
-      yeti.y = skier.y;
-      skier.state = "eaten";
-      skier.speed = 0;
-      skier.z = 0;
-      return "eaten";
-    }
-    if (yeti.seconds > chaseSeconds) {
-      enter(yeti, "leaving");
-      scoring.hungerSeconds /= 2;
-      return "yetiLeaves";
-    }
-    const speed =
-      config.skier.maxSpeed * speedRatio * (1 + speedGrowthPerChase) ** (yeti.chases - 1);
-    const step = Math.min(1, (speed * dt) / Math.max(distance, 0.001));
-    yeti.x += dx * step;
-    yeti.y += dy * step;
-  } else if (yeti.state === "leaving") {
-    // It stands there, sulking, until the skier is far enough. It never waits forever.
-    if (distance > spawnDistance * 1.5 || yeti.seconds > 6) enter(yeti, "away");
+  if (yeti.state !== "chasing") return null;
+
+  // The skier can't be caught in mid-air.
+  if (distance < catchDistance && skier.z < 1) {
+    enter(yeti, "eating");
+    yeti.x = skier.x;
+    yeti.y = skier.y;
+    skier.state = "eaten";
+    skier.speed = 0;
+    skier.z = 0;
+    return "eaten";
   }
+  // It never gives up in plain sight: the skier has to leave it behind, off the screen.
+  if (yeti.seconds > minChaseSeconds && dy > spawnDistance) {
+    enter(yeti, "away");
+    scoring.hungerSeconds /= 2;
+    return "yetiLeaves";
+  }
+  const speed = config.skier.maxSpeed * speedRatio * (1 + speedGrowthPerChase) ** (yeti.chases - 1);
+  const step = Math.min(1, (speed * dt) / Math.max(distance, 0.001));
+  yeti.x += dx * step;
+  yeti.y += dy * step;
   return null;
 }

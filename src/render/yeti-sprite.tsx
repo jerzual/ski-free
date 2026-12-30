@@ -8,7 +8,6 @@ import { placeSprite } from "./place-sprite";
 import { loadSprites, spriteGeometry } from "./sprites";
 
 const run = ["characters/yeti/run-1", "characters/yeti/run-2"] as const;
-const cheer = ["characters/yeti/cheer-1", "characters/yeti/cheer-2"] as const;
 const eat = [
   "characters/yeti/eat-1",
   "characters/yeti/eat-2",
@@ -18,15 +17,14 @@ const eat = [
   "characters/yeti/eat-6",
 ] as const;
 
-const loading = loadSprites([...run, ...cheer, ...eat]);
+const loading = loadSprites([...run, ...eat]);
 
 function yetiFrame({ state, seconds }: Yeti) {
   if (state === "eating") {
     const frame = Math.floor((seconds / config.yeti.eatSeconds) * eat.length);
     return eat[Math.min(frame, eat.length - 1)]!;
   }
-  const [frames, perSecond] = state === "leaving" ? [cheer, 4] : [run, 7];
-  return frames[Math.floor(seconds * perSecond) % 2]!;
+  return run[Math.floor(seconds * 7) % 2]!;
 }
 
 export function YetiSprite() {

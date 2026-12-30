@@ -95,11 +95,12 @@ export const config = {
     maxRiskPerSecond: 0.1,
     /** Hunger grows twice as fast after this long, three times after twice as long, and so on. */
     impatienceSeconds: 120,
-    /** Relative to the skier's top speed. */
+    /** Relative to the skier's `maxSpeed`, without the extra speed of going straight down. */
     speedRatio: 0.95,
     speedGrowthPerChase: 0.05,
-    chaseSeconds: 10,
-    /** Just above the top of the screen. */
+    /** The yeti then gives up as soon as it is off the screen, and never before. */
+    minChaseSeconds: 10,
+    /** Just above the top of the screen. It appears there, and is lost beyond. */
     spawnDistance: 18,
     catchDistance: 0.9,
     eatSeconds: 3.6,
