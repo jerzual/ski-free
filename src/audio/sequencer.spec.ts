@@ -6,6 +6,7 @@ import type { Note, Track } from "./track";
 const track = (swing = 0.5): Track => ({
   tempo: 150,
   swing,
+  color: { breakPitch: 0, padCutoff: 0, stabCutoff: 0 },
   section: (index) => ({
     steps: 4,
     notes: [0, 1, 2, 3].map((step) => {
@@ -14,12 +15,16 @@ const track = (swing = 0.5): Track => ({
   }),
 });
 
-function record(swing?: number) {
+function record(swing?: number, firstSection?: number) {
   const played: { midi: number; time: number }[] = [];
   const play = (note: Note, time: number) => {
     if (note.layer !== "drums") played.push({ midi: note.midi, time });
   };
-  const sequencer = createSequencer(track(swing), 1, { lookaheadSeconds: 0.2, play });
+  const sequencer = createSequencer(track(swing), 1, {
+    lookaheadSeconds: 0.2,
+    play,
+    firstSection,
+  });
   return { played, sequencer };
 }
 
@@ -58,4 +63,11 @@ it("knows what is being heard, even when the next section is already scheduled",
   sequencer.tick(1.25);
   expect(sequencer.positionAt(1.25)).toEqual({ section: 0, step: 2 });
   expect(sequencer.positionAt(1.42)).toEqual({ section: 1, step: 0 });
+});
+
+it("can start from any section", () => {
+  const { played, sequencer } = record(0.5, 3);
+  sequencer.tick(1);
+  expect(played[0]).toEqual({ midi: 12, time: 1 });
+  expect(sequencer.positionAt(1.15)).toEqual({ section: 3, step: 1 });
 });

@@ -4,7 +4,7 @@ export const STEPS_PER_BAR = 16;
 export const DRUMS = ["kick", "snare", "hat", "ride", "crash"] as const;
 export type Drum = (typeof DRUMS)[number];
 
-export const LAYERS = ["drums", "bass", "pad"] as const;
+export const LAYERS = ["drums", "bass", "stab", "pad"] as const;
 export type Layer = (typeof LAYERS)[number];
 
 export interface DrumNote {
@@ -21,7 +21,7 @@ export interface DrumNote {
 }
 
 export interface PitchedNote {
-  layer: "bass" | "pad";
+  layer: Exclude<Layer, "drums">;
   step: number;
   /** Length, in steps. */
   steps: number;
@@ -38,11 +38,21 @@ export interface Section {
   notes: readonly Note[];
 }
 
+/** What changes the instruments from one track to another. */
+export interface SoundColor {
+  /** Semitones added to every drum. Breaks were sped up, which also raised them. */
+  breakPitch: number;
+  /** Brightness of the pads and stabs, in Hz. */
+  padCutoff: number;
+  stabCutoff: number;
+}
+
 export interface Track {
   /** Beats per minute. */
   tempo: number;
   /** Position of every second step between its neighbours: 0.5 is straight. */
   swing: number;
+  color: SoundColor;
   /** Endless: any number gives a section, and always the same one. */
   section(index: number): Section;
 }

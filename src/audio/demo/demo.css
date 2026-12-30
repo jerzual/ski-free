@@ -18,6 +18,15 @@ body {
   font: 400 2rem/1.2 var(--ui-font-display);
 }
 
+.audio-demo h2 {
+  margin: 0;
+  font: 400 1.25rem/1.2 var(--ui-font-display);
+}
+
+.audio-demo-seed {
+  align-items: end;
+}
+
 .audio-demo p {
   margin: 0;
 }
@@ -64,14 +73,13 @@ body {
   border-left: 3px solid var(--ui-ink);
 }
 
-.audio-demo-bar td[data-symbol="x"] {
-  background: #ffc4e1;
+.audio-demo-bar td[data-symbol] {
+  background: var(--ui-pink);
+  font-size: 0.8rem;
 }
 
-.audio-demo-bar td[data-symbol="X"],
-.audio-demo-bar td[data-symbol="E"],
-.audio-demo-bar td[data-symbol="<"] {
-  background: var(--ui-pink);
+.audio-demo-bar td[data-symbol="x"] {
+  background: #ffc4e1;
 }
 
 .audio-demo-bar td[data-current] {

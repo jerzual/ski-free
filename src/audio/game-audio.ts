@@ -1,6 +1,6 @@
 import { type GameState, useGameStore } from "../game/store";
 import { createAudioEngine, preloadAudio } from "./engine";
-import { jungleLoop } from "./jungle-loop";
+import { createSong } from "./song";
 
 export const audio = createAudioEngine();
 
@@ -9,7 +9,7 @@ const GESTURES = ["pointerdown", "pointerup", "keydown"] as const;
 
 function follow(game: GameState, previous: GameState): void {
   if (game.runId !== previous.runId) {
-    audio.play(jungleLoop);
+    audio.play(createSong(game.seed));
   } else if (game.phase !== previous.phase) {
     if (game.phase === "playing" || game.phase === "paused") {
       audio.setPaused(game.phase === "paused");

@@ -40,21 +40,25 @@ export function createMixer(ctx: BaseAudioContext, destination: AudioNode) {
   const drums = bus(levels.drums);
   const bass = bus(levels.bass, pump);
   const pad = bus(levels.pad, pump);
+  const stab = bus(levels.stab, pump);
 
   const reverb = new ConvolverNode(ctx, { buffer: createImpulse(ctx) });
   reverb.connect(bus(levels.reverb));
   pad.connect(reverb);
+  stab.connect(reverb);
 
   const echo = new DelayNode(ctx, { maxDelayTime: 2 });
   const echoFilter = new BiquadFilterNode(ctx, { type: "bandpass", frequency: 1400, Q: 0.5 });
   const echoFeedback = new GainNode(ctx, { gain: 0.5 });
   echo.connect(echoFilter).connect(echoFeedback).connect(echo);
   echoFilter.connect(bus(levels.echo));
+  stab.connect(echo);
 
   return {
     drums,
     bass,
     pad,
+    stab,
     echo,
     setEchoSeconds(seconds: number) {
       echo.delayTime.value = seconds;

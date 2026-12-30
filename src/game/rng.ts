@@ -1,3 +1,5 @@
+export type NonEmpty<T> = readonly [T, ...T[]];
+
 export interface Rng {
   /** Float in [0, 1). */
   next(): number;
@@ -6,7 +8,7 @@ export interface Rng {
   /** Integer in [min, max], both included. */
   int(min: number, max: number): number;
   chance(probability: number): boolean;
-  pick<T>(items: readonly [T, ...T[]]): T;
+  pick<T>(items: NonEmpty<T>): T;
 }
 
 /** FNV-1a followed by a final mix, so that close inputs give unrelated outputs. */

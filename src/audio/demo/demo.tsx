@@ -1,35 +1,53 @@
-import { useEffect, useRef, useState } from "react";
-import { Button } from "../../ui";
+import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
+import { initialSeed, normalizeSeed, randomSeed } from "../../game/seed";
+import { Button, TextField } from "../../ui";
 import { createAudioEngine, preloadAudio } from "../engine";
-import { jungleLoop } from "../jungle-loop";
-import { type DrumBar, JUNGLE_BREAK } from "../patterns";
-import { DRUMS, type Layer, LAYERS, STEPS_PER_BAR } from "../track";
+import { createSong, FORM, type Song, sectionKind } from "../song";
+import { noteName } from "../theory";
+import { DRUMS, type Layer, LAYERS, type Note, type Section, STEPS_PER_BAR } from "../track";
 import "./demo.css";
 
 const engine = createAudioEngine();
 preloadAudio();
 
+const MAX_HISTORY = 10;
 const STEPS = Array.from({ length: STEPS_PER_BAR }, (_, step) => step);
+const ROWS = [...DRUMS, "bass", "stab"] as const;
 
-function Bar({ bar, current }: { bar: DrumBar; current: number | null }) {
+const rowOf = (note: Note) => (note.layer === "drums" ? note.drum : note.layer);
+
+function symbolOf(note: Note): string {
+  if (note.layer === "bass") return noteName(note.midi);
+  if (note.layer !== "drums") return "X";
+  if (note.isReversed) return "<";
+  if (note.pitch > 0) return `+${note.pitch}`;
+  return note.velocity > 0.5 ? "X" : "x";
+}
+
+function Bar({ section, bar, current }: { section: Section; bar: number; current: number | null }) {
+  const cells = useMemo(() => {
+    const symbols = new Map<string, string>();
+    for (const note of section.notes) {
+      symbols.set(`${rowOf(note)} ${note.step - bar * STEPS_PER_BAR}`, symbolOf(note));
+    }
+    return symbols;
+  }, [section, bar]);
   return (
     <table className="audio-demo-bar">
       <tbody>
-        {([...DRUMS, "pitch"] as const)
-          .filter((row) => bar[row])
-          .map((row) => (
-            <tr key={row}>
-              <th scope="row">{row}</th>
-              {STEPS.map((step) => {
-                const symbol = bar[row]![step]!;
-                return (
-                  <td key={step} data-symbol={symbol} data-current={step === current || undefined}>
-                    {/[.0]/.test(symbol) ? "" : symbol}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
+        {ROWS.filter((row) => STEPS.some((step) => cells.has(`${row} ${step}`))).map((row) => (
+          <tr key={row}>
+            <th scope="row">{row}</th>
+            {STEPS.map((step) => {
+              const symbol = cells.get(`${row} ${step}`);
+              return (
+                <td key={step} data-symbol={symbol} data-current={step === current || undefined}>
+                  {symbol}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
       </tbody>
     </table>
   );
@@ -54,20 +72,33 @@ function drawSpectrum(canvas: HTMLCanvasElement, analyser: AnalyserNode): number
   return samples.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
 }
 
+function describe({ tempo, root, scale, progression, drumBreak }: Song): string {
+  const chords = progression.length > 1 ? `${progression.length} chords` : "1 chord";
+  return `Jungle, ${tempo} BPM, ${noteName(root)} ${scale}, ${chords}, ${drumBreak.name} break`;
+}
+
+const stopped = { section: 0, step: -1, voices: 0, stalls: 0, peak: 0 };
+
 export function Demo() {
+  const [seed, setSeed] = useState(() => initialSeed(window.location.search));
+  const [draft, setDraft] = useState(seed);
+  const [history, setHistory] = useState<readonly string[]>([seed]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [muted, setMuted] = useState<readonly Layer[]>([]);
-  const [status, setStatus] = useState({ step: 0, voices: 0, stalls: 0, peak: 0 });
+  const [status, setStatus] = useState(stopped);
   const canvas = useRef<HTMLCanvasElement>(null);
+
+  const song = useMemo(() => createSong(seed), [seed]);
+  const section = useMemo(() => song.section(status.section), [song, status.section]);
 
   useEffect(() => {
     if (!isPlaying) return;
     let frame = requestAnimationFrame(function update() {
       const { analyser, position, voiceCount, stalls } = engine;
-      if (analyser && canvas.current) {
+      if (analyser && position && canvas.current) {
         const peak = drawSpectrum(canvas.current, analyser);
         setStatus((previous) => ({
-          step: position?.step ?? 0,
+          ...position,
           voices: voiceCount,
           stalls,
           peak: Math.max(peak, previous.peak),
@@ -78,13 +109,27 @@ export function Demo() {
     return () => cancelAnimationFrame(frame);
   }, [isPlaying]);
 
-  const toggle = () => {
-    if (isPlaying) engine.stop();
-    else {
-      setStatus({ step: 0, voices: 0, stalls: 0, peak: 0 });
-      engine.play(jungleLoop);
-    }
-    setIsPlaying(!isPlaying);
+  const play = (newSeed: string, firstSection = 0) => {
+    setSeed(newSeed);
+    setDraft(newSeed);
+    setHistory((seeds) =>
+      seeds.includes(newSeed) ? seeds : [newSeed, ...seeds].slice(0, MAX_HISTORY),
+    );
+    // Reloading the page, or sharing its address, keeps the song.
+    window.history.replaceState(null, "", `?${new URLSearchParams({ seed: newSeed })}`);
+    setStatus({ ...stopped, section: firstSection });
+    engine.play(createSong(newSeed), firstSection);
+    setIsPlaying(true);
+  };
+
+  const stop = () => {
+    engine.stop();
+    setIsPlaying(false);
+  };
+
+  const onSubmit = (event: SubmitEvent) => {
+    event.preventDefault();
+    play(normalizeSeed(draft) ?? randomSeed());
   };
 
   const toggleLayer = (layer: Layer) => {
@@ -94,11 +139,57 @@ export function Demo() {
 
   return (
     <main className="audio-demo">
-      <h1>Jungle loop, {jungleLoop.tempo} BPM</h1>
-      <div className="audio-demo-row">
-        <Button color="pink" onClick={toggle}>
-          {isPlaying ? "Stop" : "Play"}
+      <h1>Music of a mountain</h1>
+      <form className="audio-demo-row audio-demo-seed" onSubmit={onSubmit}>
+        <TextField
+          label="Mountain seed"
+          value={draft}
+          maxLength={32}
+          spellCheck={false}
+          autoComplete="off"
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <Button type="submit" color="pink">
+          Play
         </Button>
+        <Button color="turquoise" onClick={() => play(randomSeed())}>
+          Random
+        </Button>
+        <Button onClick={stop} disabled={!isPlaying}>
+          Stop
+        </Button>
+      </form>
+      <div className="audio-demo-row" role="group" aria-label="Last seeds">
+        <span>Last seeds</span>
+        {history.map((oldSeed) => (
+          <Button
+            key={oldSeed}
+            size="small"
+            color={oldSeed === seed ? "yellow" : "paper"}
+            aria-pressed={oldSeed === seed}
+            onClick={() => play(oldSeed)}
+          >
+            {oldSeed}
+          </Button>
+        ))}
+      </div>
+
+      <h2>{describe(song)}</h2>
+      <div className="audio-demo-row" role="group" aria-label="Sections">
+        <span>Jump to</span>
+        {FORM.map((kind, i) => (
+          <Button
+            key={i}
+            size="small"
+            color={isPlaying && i === status.section ? "yellow" : "paper"}
+            onClick={() => play(seed, i)}
+          >
+            {kind}
+          </Button>
+        ))}
+      </div>
+      <div className="audio-demo-row" role="group" aria-label="Layers">
+        <span>Layers</span>
         {LAYERS.map((layer) => (
           <Button
             key={layer}
@@ -111,16 +202,17 @@ export function Demo() {
           </Button>
         ))}
       </div>
+
       <canvas ref={canvas} className="audio-demo-spectrum" width={900} height={128} />
       <p>
-        Voices: {status.voices}. Loudest peak: {Math.round(status.peak * 100)}%. Stumbles:{" "}
-        {status.stalls}.
+        Section {status.section + 1} ({sectionKind(status.section)}). Voices: {status.voices}.
+        Loudest peak: {Math.round(status.peak * 100)}%. Stumbles: {status.stalls}.
       </p>
       <div className="audio-demo-bars">
-        {JUNGLE_BREAK.map((bar, i) => {
-          const step = status.step - i * STEPS_PER_BAR;
+        {Array.from({ length: section.steps / STEPS_PER_BAR }, (_, bar) => {
+          const step = status.step - bar * STEPS_PER_BAR;
           const isCurrent = isPlaying && step >= 0 && step < STEPS_PER_BAR;
-          return <Bar key={i} bar={bar} current={isCurrent ? step : null} />;
+          return <Bar key={bar} section={section} bar={bar} current={isCurrent ? step : null} />;
         })}
       </div>
     </main>

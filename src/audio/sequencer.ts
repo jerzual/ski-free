@@ -6,6 +6,8 @@ export interface SequencerOptions {
   lookaheadSeconds: number;
   /** Plays a note at an exact time, slightly in the future. */
   play(note: Note, time: number, stepSeconds: number): void;
+  /** Section to start from: the first one by default. */
+  firstSection?: number;
 }
 
 /**
@@ -18,8 +20,9 @@ export function createSequencer(track: Track, startTime: number, options: Sequen
   /** When step 0 was played, or would have been without freezes. */
   let origin = startTime;
   let step = 0;
-  let sectionIndex = 0;
+  let sectionIndex = options.firstSection ?? 0;
   let sectionStart = 0;
+  let previousStart = 0;
   let stalls = 0;
   let section: Section;
   let notesByStep: Map<number, Note[]>;
@@ -44,10 +47,10 @@ export function createSequencer(track: Track, startTime: number, options: Sequen
     },
     /** Section and step heard at a given time, for display. */
     positionAt(time: number): { section: number; step: number } {
-      let index = sectionIndex;
-      let position = Math.max(0, Math.floor((time - origin) / stepSeconds)) - sectionStart;
-      while (position < 0 && index > 0) position += track.section(--index).steps;
-      return { section: index, step: Math.max(0, position) };
+      const heard = Math.max(0, Math.floor((time - origin) / stepSeconds));
+      return heard < sectionStart
+        ? { section: sectionIndex - 1, step: heard - previousStart }
+        : { section: sectionIndex, step: heard - sectionStart };
     },
     tick(now: number): void {
       if (timeOf(step) < now) {
@@ -60,6 +63,7 @@ export function createSequencer(track: Track, startTime: number, options: Sequen
         }
         step++;
         if (step - sectionStart >= section.steps) {
+          previousStart = sectionStart;
           sectionStart = step;
           sectionIndex++;
           load();

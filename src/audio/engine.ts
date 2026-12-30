@@ -32,6 +32,7 @@ export function createAudioEngine() {
   let sound: Awaited<ReturnType<typeof createSound>> | undefined;
   let creation: Promise<void> | undefined;
   let track: Track | null = null;
+  let firstSection = 0;
   let sequencer: Sequencer | null = null;
   let isPaused = false;
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -46,8 +47,10 @@ export function createAudioEngine() {
     const { ctx, mixer, instruments } = sound;
     // Three quarters of a beat.
     mixer.setEchoSeconds((60 / track.tempo) * 0.75);
+    instruments.setColor(track.color);
     sequencer = createSequencer(track, ctx.currentTime + START_DELAY_SECONDS, {
       lookaheadSeconds,
+      firstSection,
       play: (note, time, stepSeconds) => {
         if (!mutedLayers.has(note.layer)) instruments.play(note, time, stepSeconds);
       },
@@ -87,10 +90,11 @@ export function createAudioEngine() {
       });
       applyPause();
     },
-    /** Starts a track from its beginning. */
-    play(newTrack: Track): void {
+    /** Starts a track, from its beginning unless a section is given. */
+    play(newTrack: Track, section = 0): void {
       sound?.instruments.stopAll();
       track = newTrack;
+      firstSection = section;
       isPaused = false;
       timer ??= setInterval(tick, timerSeconds * 1000);
       startSequencer();
