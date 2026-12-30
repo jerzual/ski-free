@@ -21,6 +21,8 @@ export interface GameState extends RunStats {
   bestScore: number;
   /** Whether the last run set the best score. */
   isNewBest: boolean;
+  /** The yeti is a surprise: nothing may hint at it before it has eaten the player once. */
+  hasMetYeti: boolean;
   /** Changes with every run, even on the same seed. */
   runId: number;
   /** Starts a run, on the current seed unless another one is given. */
@@ -48,6 +50,7 @@ export const useGameStore = create<GameState>()(
       seed: initialSeed(window.location.search),
       bestScore: 0,
       isNewBest: false,
+      hasMetYeti: false,
       runId: 0,
       start: (seed) =>
         set((s) => ({
@@ -64,6 +67,7 @@ export const useGameStore = create<GameState>()(
           s.phase === "playing"
             ? {
                 phase: "gameover",
+                hasMetYeti: true,
                 isNewBest: s.score > s.bestScore,
                 bestScore: Math.max(s.bestScore, s.score),
               }
@@ -71,6 +75,10 @@ export const useGameStore = create<GameState>()(
         ),
       quit: () => set({ ...newRun, phase: "menu" }),
     }),
-    { name: "ski-free", version: 1, partialize: ({ bestScore }) => ({ bestScore }) },
+    {
+      name: "ski-free",
+      version: 1,
+      partialize: ({ bestScore, hasMetYeti }) => ({ bestScore, hasMetYeti }),
+    },
   ),
 );

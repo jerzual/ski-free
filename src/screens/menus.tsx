@@ -33,7 +33,7 @@ function Controls() {
 }
 
 export function TitleMenu() {
-  const { seed, bestScore, start } = useGameStore();
+  const { seed, bestScore, hasMetYeti, start } = useGameStore();
   const [newSeed, setNewSeed] = useState(seed);
   return (
     <Backdrop data-menu>
@@ -57,7 +57,10 @@ export function TitleMenu() {
             onChange={(event) => setNewSeed(event.target.value)}
           />
         </form>
-        <p>Score with gates, ramps and close calls. Bore the yeti, and it will come for you.</p>
+        <p>
+          Score with gates, ramps and close calls.
+          {hasMetYeti && " Bore the yeti, and it will come for you."}
+        </p>
         <Controls />
         {bestScore > 0 && (
           <Burst color="turquoise" className="menu-sticker menu-best">

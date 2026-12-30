@@ -40,9 +40,23 @@ it("ignores transitions that make no sense in the current phase", () => {
   expect(game().phase).toBe("playing");
 });
 
-it("saves only the best score", () => {
+it("saves only the best score and whether the yeti was met", () => {
   game().start();
   game().updateStats({ score: 75 });
   game().endRun();
-  expect(JSON.parse(localStorage.getItem("ski-free")!).state).toEqual({ bestScore: 75 });
+  expect(JSON.parse(localStorage.getItem("ski-free")!).state).toEqual({
+    bestScore: 75,
+    hasMetYeti: true,
+  });
+});
+
+it("keeps the yeti secret until it has eaten the player", () => {
+  game().start();
+  expect(game().hasMetYeti).toBe(false);
+  game().quit();
+  expect(game().hasMetYeti).toBe(false);
+  game().start();
+  game().endRun();
+  game().start();
+  expect(game().hasMetYeti).toBe(true);
 });
