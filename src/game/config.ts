@@ -193,6 +193,7 @@ export const config = {
       music: 1.3,
       drums: 1.1,
       bass: 0.26,
+      bassHarmonics: 0.24,
       pad: 0.06,
       stab: 0.1,
       hoover: 0.13,
@@ -201,6 +202,13 @@ export const config = {
       reverb: 0.5,
       effects: 2.5,
       effectsReverb: 0.35,
+    },
+    /** The riff of a chase gets louder as the yeti gets closer. The rest of the music doesn't change. */
+    chase: {
+      /** Level when the yeti appears, or is further away. */
+      farLevel: 0.4,
+      /** The riff is at its loudest from this distance. */
+      closeDistance: 4,
     },
     /** How far each kick pushes the bass and the pads down, and how fast they come back. */
     pumping: { depth: 0.45, recoverySeconds: 0.09 },

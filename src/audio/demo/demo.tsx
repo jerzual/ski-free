@@ -1,6 +1,7 @@
 import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
+import { config } from "../../game/config";
 import { initialSeed, normalizeSeed, randomSeed } from "../../game/seed";
-import { Button, TextField } from "../../ui";
+import { Button, Slider, TextField } from "../../ui";
 import { type Cue, scoreNote, SILENT_SKIS, type SkiingSound } from "../cues";
 import { direct, type Situation } from "../director";
 import { createAudioEngine, preloadAudio } from "../engine";
@@ -14,8 +15,8 @@ preloadAudio();
 
 const RUN: Situation = {
   phase: "playing",
-  skier: { state: "skiing", launchedBy: "jump", crashSeconds: 0 },
-  yeti: { state: "away" },
+  skier: { state: "skiing", launchedBy: "jump", crashSeconds: 0, x: 0, y: 0 },
+  yeti: { state: "away", x: 0, y: 0 },
   multiplier: 1,
   hunger: 0,
   hasMetYeti: true,
@@ -25,7 +26,7 @@ const RUN: Situation = {
 const SITUATIONS = {
   run: RUN,
   "combo ×3": { ...RUN, multiplier: 3 },
-  chase: { ...RUN, yeti: { state: "chasing" } },
+  chase: { ...RUN, yeti: { state: "chasing", x: 0, y: 0 } },
   hungry: { ...RUN, hunger: 1 },
   "in the air": { ...RUN, skier: { ...RUN.skier, state: "airborne", launchedBy: "ramp" } },
   crashed: { ...RUN, skier: { ...RUN.skier, state: "crashed", crashSeconds: 1.2 } },
@@ -132,6 +133,13 @@ function describe({ tempo, root, scale, progression, drumBreak }: Song): string 
   return `Jungle, ${tempo} BPM, ${noteName(root)} ${scale}, ${chords}, ${drumBreak.name} break`;
 }
 
+/** The riff of a chase depends on how far the yeti is: 0% when it appears, 100% on the skier. */
+function directDemo(name: SituationName, closeness: number) {
+  const situation: Situation = SITUATIONS[name];
+  const y = -config.yeti.spawnDistance * (1 - closeness / 100);
+  return direct({ ...situation, yeti: { ...situation.yeti, y } });
+}
+
 const stopped = { section: 0, step: -1, voices: 0, stalls: 0, peak: 0 };
 
 export function Demo() {
@@ -141,16 +149,17 @@ export function Demo() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [muted, setMuted] = useState<readonly Layer[]>([]);
   const [situation, setSituation] = useState<SituationName>("run");
+  const [closeness, setCloseness] = useState(0);
   const [status, setStatus] = useState(stopped);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   const song = useMemo(() => createSong(seed), [seed]);
-  const { arrangement } = direct(SITUATIONS[situation]);
+  const { arrangement } = directDemo(situation, closeness);
   const section = useMemo(
     () => song.section(status.section, arrangement),
     [song, status.section, arrangement],
   );
-  useEffect(() => engine.setMix(direct(SITUATIONS[situation])), [situation]);
+  useEffect(() => engine.setMix(directDemo(situation, closeness)), [situation, closeness]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -267,6 +276,9 @@ export function Demo() {
           eaten
         </Button>
       </div>
+      {situation === "chase" && (
+        <Slider label="How close the yeti is" value={closeness} onChange={setCloseness} />
+      )}
       <div className="audio-demo-row" role="group" aria-label="Effects">
         <span>Effects</span>
         {Object.entries(CUES).map(([name, cue]) => (

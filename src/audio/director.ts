@@ -6,8 +6,8 @@ import { type Arrangement, type Layer, LAYERS } from "./track";
 
 export interface Situation {
   phase: Phase;
-  skier: Pick<Skier, "state" | "launchedBy" | "crashSeconds">;
-  yeti: Pick<Yeti, "state">;
+  skier: Pick<Skier, "state" | "launchedBy" | "crashSeconds" | "x" | "y">;
+  yeti: Pick<Yeti, "state" | "x" | "y">;
   multiplier: number;
   /** From 0 to 1. */
   hunger: number;
@@ -22,8 +22,10 @@ export interface Mix {
   lowpass: number;
   /** Frequencies below are removed. */
   highpass: number;
-  /** From 0 to 1. */
+  /** 1 during a run. */
   level: number;
+  /** Level of the riff of the chase, which follows the distance of the yeti, from 0 to 1. */
+  chaseLevel: number;
   /** Level of the dark drone, from 0 to 1. */
   drone: number;
 }
@@ -39,6 +41,7 @@ const FULL: Mix = {
   lowpass: OPEN,
   highpass: 20,
   level: 1,
+  chaseLevel: 1,
   drone: 0,
 };
 
@@ -46,6 +49,14 @@ const FULL: Mix = {
 function crashLowpass(secondsLeft: number): number {
   const progress = 1 - Math.min(1, secondsLeft / config.skier.crashSeconds);
   return 350 * (OPEN / 350) ** (progress ** 2);
+}
+
+/** Each step of the yeti is heard equally: the level grows by as many decibels. */
+function chaseLevel(distance: number): number {
+  const { farLevel, closeDistance } = config.audio.chase;
+  const { spawnDistance } = config.yeti;
+  const progress = (spawnDistance - distance) / (spawnDistance - closeDistance);
+  return farLevel ** (1 - Math.min(1, Math.max(0, progress)));
 }
 
 function directRun({ skier, yeti, multiplier, hunger, hasMetYeti }: Situation): Mix {
@@ -58,6 +69,7 @@ function directRun({ skier, yeti, multiplier, hunger, hasMetYeti }: Situation): 
     arrangement: isChased ? "chase" : multiplier >= COMBO_MULTIPLIER ? "combo" : "normal",
     lowpass: skier.state === "crashed" ? crashLowpass(skier.crashSeconds) : FULL.lowpass,
     highpass: isFlying ? 700 : FULL.highpass,
+    chaseLevel: isChased ? chaseLevel(Math.hypot(skier.x - yeti.x, skier.y - yeti.y)) : 1,
     drone: hasMetYeti && !isChased ? drone : 0,
   };
 }
@@ -65,11 +77,14 @@ function directRun({ skier, yeti, multiplier, hunger, hasMetYeti }: Situation): 
 /** Decides how the music follows the game. */
 export function direct(situation: Situation): Mix {
   const { phase, isOptionsOpen } = situation;
-  if (phase === "gameover") return { ...FULL, layers: ["pad"], level: 0.8 };
+  if (phase === "gameover") return { ...FULL, layers: ["pad"], level: 1.4 };
 
   const mix: Mix = phase === "menu" ? { ...FULL, layers: ["drums", "pad"] } : directRun(situation);
   // The levels can only be judged on the real music.
-  if (isOptionsOpen) return { ...mix, lowpass: FULL.lowpass, highpass: FULL.highpass };
+  if (isOptionsOpen) {
+    const { lowpass, highpass, chaseLevel } = FULL;
+    return { ...mix, lowpass, highpass, chaseLevel };
+  }
   if (phase === "menu") return { ...mix, lowpass: 900, level: 0.7 };
   if (phase === "paused") return { ...mix, lowpass: Math.min(mix.lowpass, 500), level: 0.5 };
   return mix;

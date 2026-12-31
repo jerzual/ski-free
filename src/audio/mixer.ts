@@ -1,6 +1,6 @@
 import { config } from "../game/config";
 import type { Mix } from "./director";
-import { createNoise } from "./noise";
+import { createNoise, saturationCurve } from "./noise";
 import { midiToHz } from "./theory";
 
 const { levels, pumping, playerLevels } = config.audio;
@@ -67,6 +67,12 @@ export function createMixer(ctx: BaseAudioContext, destination: AudioNode) {
   const pump = bus(1);
   const drums = bus(levels.drums);
   const bass = bus(levels.bass, pump);
+  // Laptop speakers play nothing that low: they get the harmonics, and the ear guesses the note.
+  const harmonics = new WaveShaperNode(ctx, { curve: saturationCurve(12), oversample: "2x" });
+  const harmonicsLow = new BiquadFilterNode(ctx, { type: "highpass", frequency: 220 });
+  const harmonicsHigh = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 1100 });
+  bass.connect(harmonics).connect(harmonicsLow).connect(harmonicsHigh);
+  harmonicsHigh.connect(bus(levels.bassHarmonics, pump));
   const pad = bus(levels.pad, pump);
   const stab = bus(levels.stab, pump);
   const hoover = bus(levels.hoover, pump);
@@ -137,6 +143,8 @@ export function createMixer(ctx: BaseAudioContext, destination: AudioNode) {
       glide(lowpass.frequency, mix.lowpass, 0.08);
       glide(highpass.frequency, mix.highpass, 0.12);
       glide(level.gain, mix.level, 0.2);
+      // Released slowly: the riff goes on until the end of the bar, and must not end in a blast.
+      glide(hoover.gain, mix.chaseLevel * levels.hoover, mix.arrangement === "chase" ? 0.4 : 3);
       glide(drone.gain, mix.drone * levels.drone, 1);
     },
     setPlayerLevels(player: PlayerLevels) {

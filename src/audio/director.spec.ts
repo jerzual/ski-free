@@ -4,14 +4,15 @@ import { direct, type Situation } from "./director";
 
 const run: Situation = {
   phase: "playing",
-  skier: { state: "skiing", launchedBy: "jump", crashSeconds: 0 },
-  yeti: { state: "away" },
+  skier: { state: "skiing", launchedBy: "jump", crashSeconds: 0, x: 0, y: 0 },
+  yeti: { state: "away", x: 0, y: 0 },
   multiplier: 1,
   hunger: 0,
   hasMetYeti: true,
   isOptionsOpen: false,
 };
 const normal = direct(run);
+const chaseFrom = (distance: number) => ({ state: "chasing", x: 0, y: -distance }) as const;
 
 it("follows the song when nothing special happens", () => {
   expect(normal).toMatchObject({ arrangement: "normal", level: 1, drone: 0 });
@@ -20,16 +21,31 @@ it("follows the song when nothing special happens", () => {
 it("rewards combos, but a chase comes first", () => {
   expect(direct({ ...run, multiplier: 2 }).arrangement).toBe("normal");
   expect(direct({ ...run, multiplier: 3 }).arrangement).toBe("combo");
-  expect(direct({ ...run, multiplier: 5, yeti: { state: "chasing" } }).arrangement).toBe("chase");
+  expect(direct({ ...run, multiplier: 5, yeti: chaseFrom(5) }).arrangement).toBe("chase");
 });
 
 describe("the yeti", () => {
   const hungry: Situation = { ...run, hunger: 0.9 };
-  const chased: Situation = { ...run, hunger: 1, yeti: { state: "chasing" } };
+  const chased: Situation = { ...run, hunger: 1, yeti: chaseFrom(5) };
 
   it("is announced to players who know it", () => {
     expect(direct(hungry).drone).toBeGreaterThan(0.5);
     expect(direct(chased).arrangement).toBe("chase");
+  });
+
+  it("makes the chase louder as it gets closer", () => {
+    const { spawnDistance, catchDistance } = config.yeti;
+    const levelAt = (distance: number) =>
+      direct({ ...chased, yeti: chaseFrom(distance) }).chaseLevel;
+    const levels = [18, 14, 10, 6, 4].map(levelAt);
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    expect(levelAt(spawnDistance)).toBeCloseTo(config.audio.chase.farLevel);
+    expect(levelAt(spawnDistance * 3)).toBe(levelAt(spawnDistance));
+    expect(levelAt(catchDistance)).toBe(1);
+    expect(direct({ ...chased, yeti: { ...chaseFrom(18), state: "away" } }).chaseLevel).toBe(1);
+    // The options screen is where the levels are judged.
+    const options: Situation = { ...chased, yeti: chaseFrom(18), phase: "paused" };
+    expect(direct({ ...options, isOptionsOpen: true }).chaseLevel).toBe(1);
   });
 
   it("stays a surprise for the others", () => {

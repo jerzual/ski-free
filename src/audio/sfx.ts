@@ -156,7 +156,7 @@ export function createSfx(ctx: BaseAudioContext, { effects, effectsReverb }: Mix
       case "land": {
         const weight = { bump: 0.35, jump: 0.6, ramp: 1 }[cue.cause];
         tone({ seconds: 0.18, level: 0.8 * weight }, [130, 48], effects);
-        hiss({ seconds: 0.28, level: 0.6 * weight }, [1500, 500], effects);
+        hiss({ seconds: 0.28, level: 1.1 * weight }, [2400, 700], effects);
         break;
       }
       case "trick":
