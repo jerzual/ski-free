@@ -3,9 +3,9 @@ export const palette = {
   skyTop: "#86aed6",
   skyBottom: "#f4e1e4",
 
-  snow: "#f5f7fc",
-  snowShade: "#e3e8f6",
-  snowSpeck: "#b4bfd8",
+  snow: "#e9edfc",
+  snowShade: "#d8def6",
+  snowSpeck: "#abb7d8",
   shadow: "#5b6b8c",
   outline: "#1b1330",
   track: "#8d9cc4",

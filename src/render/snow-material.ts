@@ -12,9 +12,8 @@ import {
   uniform,
   vec2,
 } from "three/tsl";
-import { type Node, Vector2 } from "three/webgpu";
+import { MeshBasicNodeMaterial, type Node, Vector2 } from "three/webgpu";
 import { palette } from "./palette";
-import { createToonMaterial } from "./toon-material";
 
 /** The pattern repeats after this many units. Every cell size below must divide it. */
 const PERIOD = 64;
@@ -59,8 +58,11 @@ function specks(slope: Node<"vec2">) {
 }
 
 /**
- * Cel-shaded snow whose pattern scrolls with the skier. `position` is the place on the slope. The mesh never moves: `scrollTo` slides
- * the pattern, and wraps it so long runs don't lose precision.
+ * Snow whose pattern scrolls with the skier. `position` is the place on the slope. The mesh never
+ * moves: `scrollTo` slides the pattern, and wraps it so long runs don't lose precision.
+ *
+ * It ignores the light: a shaded side would stay still while the mountain turns, and seem to follow
+ * the skier around.
  */
 export function createSnowMaterial(position: Node<"vec2">) {
   const scroll = uniform(new Vector2());
@@ -69,7 +71,7 @@ export function createSnowMaterial(position: Node<"vec2">) {
   const snow = mix(color(palette.snow), color(palette.snowShade), patches(slope));
   const ground = mix(snow, color(palette.snowSpeck), specks(slope));
 
-  const material = createToonMaterial("white");
+  const material = new MeshBasicNodeMaterial();
   material.colorNode = ground;
 
   const wrap = (value: number) => (((value % PERIOD) + PERIOD) % PERIOD) + PERIOD;

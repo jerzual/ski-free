@@ -1,14 +1,13 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, use, useEffect, useLayoutEffect, useRef } from "react";
-import { Color, DoubleSide, Group, type Object3D } from "three/webgpu";
+import { Color, DoubleSide, Group, MeshBasicNodeMaterial, type Object3D } from "three/webgpu";
 import { config } from "../../../game/config";
 import type { NpcKind } from "../../../game/npcs";
 import { Lights } from "../../lights";
 import { palette } from "../../palette";
 import { CAMERA_ELEVATION, SLOPE } from "../../projection";
 import { createRenderer } from "../../renderer";
-import { createToonMaterial } from "../../toon-material";
 import { loadModel } from "../load-model";
 import { addOutline } from "../model-material";
 import { holdSkier, placeHat } from "../meal";
@@ -40,7 +39,7 @@ export interface ViewerProps {
 }
 
 const { eatSeconds } = config.yeti;
-const ground = createToonMaterial(palette.snow);
+const ground = new MeshBasicNodeMaterial({ color: palette.snow });
 ground.side = DoubleSide;
 
 const { maxSpeed, tuckExtraSpeed, trickSeconds, crashSeconds, crashSpeedKept, slideBraking } =
