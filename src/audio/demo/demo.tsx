@@ -1,6 +1,7 @@
 import { type SubmitEvent, useEffect, useMemo, useRef, useState } from "react";
 import { initialSeed, normalizeSeed, randomSeed } from "../../game/seed";
 import { Button, TextField } from "../../ui";
+import { type Cue, scoreNote, SILENT_SKIS, type SkiingSound } from "../cues";
 import { direct, type Situation } from "../director";
 import { createAudioEngine, preloadAudio } from "../engine";
 import { createSong, FORM, type Song, sectionKind } from "../song";
@@ -34,6 +35,29 @@ const SITUATIONS = {
 } satisfies Record<string, Situation>;
 type SituationName = keyof typeof SITUATIONS;
 const SITUATION_NAMES = Object.keys(SITUATIONS) as SituationName[];
+
+const CUES: Record<string, Cue> = {
+  jump: { type: "launch", cause: "jump" },
+  ramp: { type: "launch", cause: "ramp" },
+  bump: { type: "launch", cause: "bump" },
+  landing: { type: "land", cause: "ramp" },
+  trick: { type: "trick" },
+  crash: { type: "crash" },
+  "yeti comes": { type: "roar", isFar: true, pan: -0.3 },
+  "yeti leaves": { type: "groan" },
+  roar: { type: "roar", isFar: false, pan: 0 },
+  bite: { type: "bite", index: 0 },
+  "last bite": { type: "bite", index: 3 },
+  burp: { type: "burp" },
+  bark: { type: "bark", pan: 0.5 },
+  focus: { type: "focus" },
+  press: { type: "press" },
+};
+const SKIS: Record<string, SkiingSound> = {
+  "no skis": SILENT_SKIS,
+  gliding: { glide: 1, edge: 0 },
+  turning: { glide: 0.8, edge: 0.8 },
+};
 
 const MAX_HISTORY = 10;
 const STEPS = Array.from({ length: STEPS_PER_BAR }, (_, step) => step);
@@ -95,6 +119,12 @@ function drawSpectrum(canvas: HTMLCanvasElement, analyser: AnalyserNode): number
   const samples = new Float32Array(analyser.fftSize);
   analyser.getFloatTimeDomainData(samples);
   return samples.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+}
+
+/** The first click only allows the sound: effects are heard from the next one. */
+function playEffect(cue: Cue): void {
+  engine.unlock();
+  engine.playCue(cue);
 }
 
 function describe({ tempo, root, scale, progression, drumBreak }: Song): string {
@@ -236,6 +266,40 @@ export function Demo() {
         <Button size="small" color="turquoise" onClick={() => engine.tapeStop()}>
           eaten
         </Button>
+      </div>
+      <div className="audio-demo-row" role="group" aria-label="Effects">
+        <span>Effects</span>
+        {Object.entries(CUES).map(([name, cue]) => (
+          <Button key={name} size="small" onClick={() => playEffect(cue)}>
+            {name}
+          </Button>
+        ))}
+        {[1, 2, 3, 4, 5].map((multiplier) => (
+          <Button
+            key={multiplier}
+            size="small"
+            color="turquoise"
+            onClick={() => {
+              const notes = [scoreNote(song.root, song.scale, multiplier)];
+              playEffect({ type: "score", notes, pan: 0 });
+            }}
+          >
+            ×{multiplier}
+          </Button>
+        ))}
+        {Object.entries(SKIS).map(([name, skis]) => (
+          <Button
+            key={name}
+            size="small"
+            color="yellow"
+            onClick={() => {
+              engine.unlock();
+              engine.setSkiing(skis);
+            }}
+          >
+            {name}
+          </Button>
+        ))}
       </div>
       <div className="audio-demo-row" role="group" aria-label="Layers">
         <span>Layers</span>

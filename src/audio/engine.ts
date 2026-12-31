@@ -1,10 +1,11 @@
 import { config } from "../game/config";
+import type { Cue, SkiingSound } from "./cues";
 import type { Mix } from "./director";
 import { renderDrumKit } from "./drum-kit";
 import { createInstruments } from "./instruments";
 import { createMixer, type PlayerLevels } from "./mixer";
 import { createSequencer, type Sequencer } from "./sequencer";
-import { playTick } from "./sfx";
+import { createSfx } from "./sfx";
 import { useAudioStore } from "./store";
 import type { Drum, Layer, Track } from "./track";
 
@@ -23,7 +24,9 @@ async function createSound() {
   const analyser = new AnalyserNode(ctx, { fftSize: 2048 });
   analyser.connect(ctx.destination);
   const mixer = createMixer(ctx, analyser);
-  return { ctx, analyser, mixer, instruments: createInstruments(ctx, mixer, await drumKit()) };
+  const sfx = createSfx(ctx, mixer);
+  const instruments = createInstruments(ctx, mixer, await drumKit());
+  return { ctx, analyser, mixer, sfx, instruments };
 }
 
 let kit: ReturnType<typeof renderDrumKit> | undefined;
@@ -157,8 +160,18 @@ export function createAudioEngine() {
         0,
       );
     },
-    playTick(): void {
-      if (sound) playTick(sound.ctx, sound.mixer.effects);
+    /** Plays a sound effect. */
+    playCue(cue: Cue): void {
+      // While the sound is blocked, effects would pile up and all start together.
+      if (!sound || sound.ctx.state !== "running") return;
+      if (levels.global === 0 || levels.effects === 0) return;
+      sound.sfx.play(cue);
+      if (cue.type === "crash") sound.mixer.dipMusic(0.35);
+      if (cue.type === "roar") sound.mixer.dipMusic(1);
+    },
+    /** Can be called every frame. */
+    setSkiing(skiing: SkiingSound): void {
+      sound?.sfx.setSkiing(skiing);
     },
   };
 }

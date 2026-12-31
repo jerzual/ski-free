@@ -40,10 +40,10 @@ export function createMixer(ctx: BaseAudioContext, destination: AudioNode) {
   // Only the player changes these three.
   const global = new GainNode(ctx, { gain: percentToGain(playerLevels.global) });
   const playerMusic = new GainNode(ctx, { gain: percentToGain(playerLevels.music) });
-  const effects = new GainNode(ctx, { gain: percentToGain(playerLevels.effects) });
+  const playerEffects = new GainNode(ctx, { gain: percentToGain(playerLevels.effects) });
   global.connect(limiter);
   playerMusic.connect(global);
-  effects.connect(global);
+  playerEffects.connect(global);
 
   // All the music goes through: tape, filters, level of the director, and a cut between tracks.
   const music = new GainNode(ctx, { gain: levels.music });
@@ -53,7 +53,9 @@ export function createMixer(ctx: BaseAudioContext, destination: AudioNode) {
   const level = new GainNode(ctx);
   const cut = new GainNode(ctx);
   music.connect(tape).connect(lowpass).connect(highpass).connect(level).connect(cut);
-  cut.connect(playerMusic);
+  // Makes room for the loudest effects.
+  const dip = new GainNode(ctx);
+  cut.connect(dip).connect(playerMusic);
 
   const bus = (gain: number, out: AudioNode = music) => {
     const node = new GainNode(ctx, { gain });
@@ -61,6 +63,7 @@ export function createMixer(ctx: BaseAudioContext, destination: AudioNode) {
     return node;
   };
 
+  const effects = bus(levels.effects, playerEffects);
   const pump = bus(1);
   const drums = bus(levels.drums);
   const bass = bus(levels.bass, pump);
@@ -68,9 +71,13 @@ export function createMixer(ctx: BaseAudioContext, destination: AudioNode) {
   const stab = bus(levels.stab, pump);
   const hoover = bus(levels.hoover, pump);
 
-  const reverb = new ConvolverNode(ctx, { buffer: createImpulse(ctx) });
+  const impulse = createImpulse(ctx);
+  const reverb = new ConvolverNode(ctx, { buffer: impulse });
   reverb.connect(bus(levels.reverb));
   for (const source of [pad, stab, hoover]) source.connect(reverb);
+
+  const effectsReverb = new ConvolverNode(ctx, { buffer: impulse });
+  effectsReverb.connect(bus(levels.effectsReverb, effects));
 
   const echo = new DelayNode(ctx, { maxDelayTime: 2 });
   const echoFilter = new BiquadFilterNode(ctx, { type: "bandpass", frequency: 1400, Q: 0.5 });
@@ -107,6 +114,7 @@ export function createMixer(ctx: BaseAudioContext, destination: AudioNode) {
     hoover,
     echo,
     effects,
+    effectsReverb,
     /** Tunes what depends on the track. */
     setTrack(tempo: number, root: number) {
       // Three quarters of a beat.
@@ -118,6 +126,13 @@ export function createMixer(ctx: BaseAudioContext, destination: AudioNode) {
       pump.gain.setTargetAtTime(1 - pumping.depth, time, 0.004);
       pump.gain.setTargetAtTime(1, time + 0.03, pumping.recoverySeconds);
     },
+    /** Lowers the music for a moment. */
+    dipMusic(seconds: number) {
+      const now = ctx.currentTime;
+      dip.gain.cancelScheduledValues(now);
+      dip.gain.setTargetAtTime(0.4, now, 0.02);
+      dip.gain.setTargetAtTime(1, now + seconds, 0.15);
+    },
     setMix(mix: Mix) {
       glide(lowpass.frequency, mix.lowpass, 0.08);
       glide(highpass.frequency, mix.highpass, 0.12);
@@ -127,7 +142,7 @@ export function createMixer(ctx: BaseAudioContext, destination: AudioNode) {
     setPlayerLevels(player: PlayerLevels) {
       glide(global.gain, percentToGain(player.global), 0.05);
       glide(playerMusic.gain, percentToGain(player.music), 0.05);
-      glide(effects.gain, percentToGain(player.effects), 0.05);
+      glide(playerEffects.gain, percentToGain(player.effects), 0.05);
     },
     /** Slows the music down to a halt, like a tape without its motor. Gives the time of silence. */
     tapeStop(): number {

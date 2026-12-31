@@ -28,7 +28,7 @@ export function OptionsMenu() {
               onChange={(level) => {
                 setLevel(name, level);
                 // The music can already be heard.
-                if (name !== "music") audio.playTick();
+                if (name !== "music") audio.playCue({ type: "focus" });
               }}
             />
           ))}

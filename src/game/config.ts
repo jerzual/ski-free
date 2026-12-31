@@ -176,6 +176,8 @@ export const config = {
     spawnDistance: 18,
     catchDistance: 0.9,
     eatSeconds: 5.2,
+    /** During the meal: the head, the body, the legs, then the skis. */
+    biteSeconds: [1.4, 1.9, 2.4, 2.85],
     /** During the meal, once the skier is swallowed. */
     burpSeconds: 3.7,
   },
@@ -197,6 +199,8 @@ export const config = {
       drone: 0.12,
       echo: 0.35,
       reverb: 0.5,
+      effects: 2.5,
+      effectsReverb: 0.35,
     },
     /** How far each kick pushes the bass and the pads down, and how fast they come back. */
     pumping: { depth: 0.45, recoverySeconds: 0.09 },

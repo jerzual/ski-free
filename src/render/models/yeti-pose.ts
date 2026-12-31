@@ -34,13 +34,12 @@ export interface Held {
   turn: number;
 }
 
-const { eatSeconds, burpSeconds } = config.yeti;
+const { eatSeconds, burpSeconds, biteSeconds } = config.yeti;
 
-/** Moments of the meal, in seconds. The burp is part of the game rules. */
+/** Moments of the meal, in seconds. The bites and the burp are in the config, shared with their sounds. */
 const GRABBED = 0.35;
 const LIFTED = 0.95;
-/** The head, the body, the legs, then the skis. */
-export const BITES = [1.4, 1.9, 2.4, 2.85] as const;
+export const BITES = biteSeconds;
 const LAST_BITE = BITES[3];
 const SWALLOWED = LAST_BITE + 0.3;
 

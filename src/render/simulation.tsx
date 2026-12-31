@@ -5,7 +5,7 @@ import { jumpWithPointer, steerWithGamepads, steerWithPointer } from "../game/in
 import type { RunEvent } from "../game/run";
 import { session } from "../game/session";
 import { useGameStore } from "../game/store";
-import { updateAudio } from "../audio/game-audio";
+import { playRunEvent, updateAudio } from "../audio/game-audio";
 import { adjustMenuFocus, confirmMenu, moveMenuFocus } from "../screens/menu-focus";
 import { useUiStore } from "../screens/store";
 import { growMountain } from "./projection";
@@ -13,6 +13,7 @@ import { growMountain } from "./projection";
 const STATS_INTERVAL_SECONDS = 0.1;
 
 function announce(event: RunEvent) {
+  playRunEvent(event);
   const { addPopup, setEscaped, setShout } = useUiStore.getState();
   if (event.type === "score") {
     // The reason goes on the other side of the skier, so it never covers the points.
@@ -118,7 +119,7 @@ export function Simulation() {
   }, -1);
 
   // Same priority, but declared later: it runs once the run has advanced.
-  useFrame(() => updateAudio(useUiStore.getState().isOptionsOpen), -1);
+  useFrame((_, delta) => updateAudio(useUiStore.getState().isOptionsOpen, delta), -1);
 
   return null;
 }
