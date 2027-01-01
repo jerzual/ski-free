@@ -188,7 +188,7 @@ export const config = {
     /** Extra notes are dropped. */
     maxVoices: 48,
     /** Defaults of the options screen, in percent. */
-    playerLevels: { global: 80, music: 70, effects: 100 },
+    playerLevels: { global: 80, music: 80, effects: 70 },
     levels: {
       music: 1.3,
       drums: 1.1,
