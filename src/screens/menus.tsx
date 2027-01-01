@@ -13,6 +13,7 @@ import {
   TextField,
   YetiFace,
 } from "../ui";
+import { ShareButton } from "./share-button";
 import { useUiStore } from "./store";
 
 const HINTS: Record<InputDevice, ControlHint[]> = {
@@ -124,6 +125,7 @@ export function GameOverMenu() {
         <Button color="turquoise" onClick={() => start(randomSeed())}>
           New mountain
         </Button>
+        <ShareButton score={score} />
         <Button onClick={quit}>Main menu</Button>
         {isNewBest && <Burst className="menu-sticker">New best!</Burst>}
       </Card>
